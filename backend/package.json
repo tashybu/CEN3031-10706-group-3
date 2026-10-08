@@ -1,0 +1,24 @@
+{
+  "name": "recipeapp",
+  "version": "1.0.0",
+  "description": "A note-taking app for recipes.",
+  "homepage": "https://github.com/tashybu/CEN3031-10706-group-3#readme",
+  "bugs": {
+    "url": "https://github.com/tashybu/CEN3031-10706-group-3/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tashybu/CEN3031-10706-group-3.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.0.3",
+    "express": "^5.2.1"
+  }
+}
