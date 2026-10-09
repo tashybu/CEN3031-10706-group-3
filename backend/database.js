@@ -4,6 +4,96 @@ const db = new Database('database.db', { verbose: console.log });
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
+/*
+// Object returned from user search
+const searchParams = {
+    IncludedIng = [],
+    ExcludedIng = [],
+    RecipeName = "",
+    Difficulty = [0, 5],
+    Labels = []
+}
+*/
+
+const getIngredientsQuery = db.prepare(`
+    SELECT ingredient_id, ingredient_name, ingredient_amount, ingredient_unit
+    FROM recipe_ingredients
+    WHERE recipe_id = ?
+`);
+
+const getLabelsQuery = db.prepare(`
+    SELECT label_id, label_content
+    FROM recipe_labels
+    WHERE recipe_id = ?
+`);
+
+const getRecipeQuery = db.prepare(`
+    SELECT *
+    FROM recipes
+    WHERE recipe_id = ?
+`);
+
+async function search(searchParams)
+{
+    // Placeholders for handling user input
+    const incl = searchParams.IncludedIng.map(() => '?').join(', ');
+    const excl = searchParams.ExcludedIng.map(() => '?').join(', ');
+    const labels = searchParams.Labels.map(() => '?').join(', ');
+
+    const inclSize = searchParams.IncludedIng.length;
+    //const exclSize = searchParams.ExcludedIng.length;
+    const labelsSize = searchParams.Labels.length;
+
+    const query  = `
+        SELECT r.recipe_id, r.name, r.difficulty
+        FROM recipes r
+        WHERE r.name LIKE ?
+        AND r.difficulty > ?
+        AND r.difficulty < ?
+
+        AND NOT EXISTS(
+        SELECT 1 FROM recipe_ingredients excl
+        WHERE excl.recipe_id = r.recipe_id
+        AND excl.ingredient_name IN (${excl})
+        )
+
+        AND(
+        SELECT COUNT(DISTINCT incl.ingredient_name)
+        FROM recipe_ingredients incl
+        WHERE incl.reicpe_id = r.recipe_id
+        AND incl.ingredient_name IN (${incl})
+        ) = (${inclSize})
+
+        AND(
+        SELECT COUNT(DISTINCT label.label_content)
+        FROM recipe_labels label
+        WHERE label.recipe_id = r.recipe_id
+        AND label.label_content IN (${labels})
+        ) = (${labelsSize})
+    `;
+}
+
+async function getRecipeIngredients(recipe_id)
+{
+    const ingredients = getIngredientsQuery.all(recipe_id);
+    return ingredients;
+}
+
+async function getRecipeLabels(recipe_id)
+{
+    const labels = getLabelsQuery.all(recipe_id);
+    return labels;
+}
+
+async function getRecipe(recipe_id)
+{
+    const ingredients = getRecipeIngredients(recipe_id);
+    const labels = getRecipeLabels(recipe_id);
+    const recipe = getRecipeQuery.all(recipe_id);
+    
+    return {ingredients, labels, recipe};
+}
+
 export async function init() {
     await db.exec(`
         CREATE TABLE IF NOT EXISTS users (
