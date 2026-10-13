@@ -1,29 +1,51 @@
 import express from 'express';
-import { init } from './database.js';
+import { init, findUser, addUser } from './database.js';
 import bcrypt from 'bcryptjs';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import jwt from 'jsonwebtoken';
 
 const app = express();
 const PORT = 3000;
+dotenv.config();
+const JWT_SECRET = process.env.JWT_SECRET;
+
+app.use(cors());
+app.use(express.json());
 
 await init();
 
-app.get('/signup', async (req, res) => {
+app.post('/signup', async (req, res) => {
 	const { username, password } = req.body;
+	const result = await findUser(username);
+	
+	if(result){
+		return res.sendStatus(204);
+	}
+	bcrypt.hash(password, 10, function(error, hash){addUser(username, hash)});
+	return res.sendStatus(200);
+});
 
+app.post('/login', async (req, res) => {
+	const { username, password } = req.body;
+	const result = await findUser(username);
+	const match = await verify(password, result.password)
+
+	if(match){
+		const userPayload = {
+			id: result.user_id,
+			username: username
+		}
+		const accessToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });
+
+		return res.json({token: accessToken});
+	}
+	else{return res.status(401);}
 });
 
 app.listen(PORT, () => {
 	console.log(`Server running at http://localhost:${PORT}`); //
 });
-
-// bcrypt password hashing
-const bcrypt = require('bcrypt');
-const rounds = 10;
-
-async function hash(password) {
-	const hashed = await bcrypt.hash(password, rounds);
-	return hashed;
-}
 
 async function verify(password, hash) {
 	const isMatch = await bcrypt.compare(password, hash);

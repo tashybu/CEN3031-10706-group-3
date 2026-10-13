@@ -33,6 +33,17 @@ const getRecipeQuery = db.prepare(`
     WHERE recipe_id = ?
 `);
 
+const findUserQuery = db.prepare(`
+    SELECT *
+    FROM users
+    WHERE username = ?
+`);
+
+const addUserQuery = db.prepare(`
+    INSERT INTO users (username, password)
+    VALUES (?, ?)
+`);
+
 async function search(searchParams)
 {
     // Placeholders for handling user input
@@ -92,6 +103,15 @@ async function getRecipe(recipe_id)
     const recipe = getRecipeQuery.all(recipe_id);
     
     return {ingredients, labels, recipe};
+}
+
+export async function addUser(username, hashedPassword) {
+    const info = addUserQuery.run(username, hashedPassword);
+    return info.lastInsertRowid;
+}
+
+export async function findUser(username) {
+    return findUserQuery.get(username);
 }
 
 export async function init() {
