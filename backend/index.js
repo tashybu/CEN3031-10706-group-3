@@ -1,5 +1,5 @@
 import express from 'express';
-import { init, findUser, addUser } from './database.js';
+import { init, addUser, findUser, addFolder, getFolders } from './database.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -41,6 +41,30 @@ app.post('/login', async (req, res) => {
 		return res.json({token: accessToken});
 	}
 	else{return res.status(401);}
+});
+
+function authenticate(req, res, next) {
+	const header = req.headers.authorization;
+	const token = header && header.split(' ')[1];
+	if (!token) return res.sendStatus(401);
+
+	jwt.verify(token, JWT_SECRET, (err, payload) => {
+		if (err) return res.sendStatus(403);
+		req.user = payload;
+		next();
+	});
+}
+
+app.post('/folders', authenticate, (req, res) => {
+	const { name, parent_folder_id } = req.body;
+	if (!name) return res.status(400).json({ error: 'Name is required' });
+
+	const id = addFolder(name, req.user.id, parent_folder_id ?? null);
+	res.status(201).json({ id, name, parent_folder_id: parent_folder_id ?? null });
+});
+
+app.get('/folders', authenticate, (req, res) => {
+	res.json(getFolders(req.user.id));
 });
 
 app.listen(PORT, () => {

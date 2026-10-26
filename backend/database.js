@@ -44,8 +44,18 @@ const addUserQuery = db.prepare(`
     VALUES (?, ?)
 `);
 
-async function search(searchParams)
-{
+const addFolderQuery = db.prepare(`
+    INSERT INTO folders (name, user_id, parent_folder_id)
+    VALUES (?, ?, ?)
+`);
+
+const getFolderQuery = db.prepare(`
+    SELECT folder_id, name, parent_folder_id
+    FROM folders
+    WHERE user_id = ?
+`);
+
+async function search(searchParams) {
     // Placeholders for handling user input
     const incl = searchParams.IncludedIng.map(() => '?').join(', ');
     const excl = searchParams.ExcludedIng.map(() => '?').join(', ');
@@ -55,7 +65,7 @@ async function search(searchParams)
     //const exclSize = searchParams.ExcludedIng.length;
     const labelsSize = searchParams.Labels.length;
 
-    const query  = `
+    const query = `
         SELECT r.recipe_id, r.name, r.difficulty
         FROM recipes r
         WHERE r.name LIKE ?
@@ -84,25 +94,22 @@ async function search(searchParams)
     `;
 }
 
-async function getRecipeIngredients(recipe_id)
-{
+async function getRecipeIngredients(recipe_id) {
     const ingredients = getIngredientsQuery.all(recipe_id);
     return ingredients;
 }
 
-async function getRecipeLabels(recipe_id)
-{
+async function getRecipeLabels(recipe_id) {
     const labels = getLabelsQuery.all(recipe_id);
     return labels;
 }
 
-async function getRecipe(recipe_id)
-{
+async function getRecipe(recipe_id) {
     const ingredients = getRecipeIngredients(recipe_id);
     const labels = getRecipeLabels(recipe_id);
     const recipe = getRecipeQuery.all(recipe_id);
-    
-    return {ingredients, labels, recipe};
+
+    return { ingredients, labels, recipe };
 }
 
 export async function addUser(username, hashedPassword) {
@@ -112,6 +119,14 @@ export async function addUser(username, hashedPassword) {
 
 export async function findUser(username) {
     return findUserQuery.get(username);
+}
+
+export function addFolder(name, userId, parent_folder_id = null) {
+    return addFolderQuery.run(name, userId, parentFolderId).lastInsertRowid;
+}
+
+export function getFolders(userId) {
+    return getFolderQuery.all(userId);
 }
 
 export async function init() {
@@ -125,6 +140,9 @@ export async function init() {
         CREATE TABLE IF NOT EXISTS folders (
             folder_id INTEGER PRIMARY KEY,
             parent_folder_id INTEGER,
+            user_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(user_id)
             FOREIGN KEY (parent_folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE
         );
 
