@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
+import recipeRoutes from './recipesearch.js';
 
 const app = express();
 const PORT = 3000;
@@ -14,6 +15,8 @@ app.use(cors());
 app.use(express.json());
 
 await init();
+
+app.use('/api/recipes', recipeRoutes);
 
 app.post('/signup', async (req, res) => {
 	const { username, password } = req.body;

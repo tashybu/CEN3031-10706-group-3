@@ -44,12 +44,28 @@ const addUserQuery = db.prepare(`
     VALUES (?, ?)
 `);
 
-async function search(searchParams)
+export async function search(searchParams)
 {
+    /*
     // Placeholders for handling user input
     const incl = searchParams.IncludedIng.map(() => '?').join(', ');
     const excl = searchParams.ExcludedIng.map(() => '?').join(', ');
     const labels = searchParams.Labels.map(() => '?').join(', ');
+    */
+    console.log(db.prepare("SELECT * FROM recipes").all());
+    
+    const incl = searchParams.IncludedIng.length
+        ? searchParams.IncludedIng.map(() => '?').join(', ')
+        : 'NULL';
+
+    const excl = searchParams.ExcludedIng.length
+        ? searchParams.ExcludedIng.map(() => '?').join(', ')
+        : 'NULL';
+
+    const labels = searchParams.Labels.length
+        ? searchParams.Labels.map(() => '?').join(', ')
+        : 'NULL';
+
 
     const inclSize = searchParams.IncludedIng.length;
     //const exclSize = searchParams.ExcludedIng.length;
@@ -71,7 +87,7 @@ async function search(searchParams)
         AND(
         SELECT COUNT(DISTINCT incl.ingredient_name)
         FROM recipe_ingredients incl
-        WHERE incl.reicpe_id = r.recipe_id
+        WHERE incl.recipe_id = r.recipe_id
         AND incl.ingredient_name IN (${incl})
         ) = (${inclSize})
 
@@ -82,6 +98,19 @@ async function search(searchParams)
         AND label.label_content IN (${labels})
         ) = (${labelsSize})
     `;
+
+    const params = [
+        `%${searchParams.RecipeName}%`,
+        searchParams.Difficulty[0],
+        searchParams.Difficulty[1],
+        ...searchParams.ExcludedIng,
+        ...searchParams.IncludedIng,
+        ...searchParams.Labels
+    ];
+
+    const results = db.prepare(query).all(...params);
+
+    return results;
 }
 
 async function getRecipeIngredients(recipe_id)
@@ -159,4 +188,21 @@ export async function init() {
             FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
         );
     `);
+
+    const count = db.prepare(
+        'SELECT COUNT(*) AS total FROM recipes'
+    ).get();
+
+    if (count.total === 0) {
+        const insert = db.prepare(`
+            INSERT INTO recipes (name, difficulty)
+            values (?, ?)
+            `);
+
+            insert.run('Chicken Alfredo', 2);
+            insert.run('Chicken Soup', 1);
+            insert.run('Beef Tacos', 3);
+            insert.run('Pasta Salad', 2);
+
+    }
 }
