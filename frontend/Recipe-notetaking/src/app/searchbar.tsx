@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {View, TextInput, Text} from 'react-native';
+import { View, TextInput, Text, Button } from 'react-native';
 import { recipeSearch } from './recipeSearch';
 
 type Recipe = {
@@ -11,22 +11,32 @@ type Recipe = {
 export default function SearchBar() {
     const [search, setSearch] = useState('');
     const [recipes, setRecipes] = useState([]);
+    const [exclude, setExclude] = useState('');
+    const [include, setInclude] = useState('');
 
-    const updateSearch = async (text: string) => {
-        setSearch(text);
-
-        const results = await recipeSearch(text);
+    const updateSearch = async () => {
+        const params = new URLSearchParams({
+            RecipeName: search
+        })
+        for (const ing of include.split(",").map((val) => val.trim()).filter(Boolean)) {
+            params.append("IncludedIng", ing);
+        }
+        for (const ing of exclude.split(",").map((val) => val.trim()).filter(Boolean)) {
+            params.append("ExcludedIng", ing);
+        }
+        const results = await recipeSearch(params.toString());
         setRecipes(results);
-        
-        console.log(results);
-    };
+    }
 
-return (
+
+
+
+    return (
         <View style={{ padding: 20 }}>
             <TextInput
                 placeholder="Search recipes..."
                 value={search}
-                onChangeText={updateSearch}
+                onChangeText={setSearch}
                 style={{
                     borderWidth: 1,
                     borderColor: 'gray',
@@ -34,6 +44,35 @@ return (
                     padding: 12,
                     backgroundColor: 'white',
                 }}
+            />
+            <TextInput
+                placeholder="Exclude ingredients... (use ',' to separate)"
+                value={exclude}
+                onChangeText={setExclude}
+                style={{
+                    borderWidth: 1,
+                    borderColor: 'gray',
+                    borderRadius: 8,
+                    padding: 12,
+                    backgroundColor: 'white',
+                }}
+            />
+            <TextInput
+                placeholder="Include ingredients... (use ',' to separate)"
+                value={include}
+                onChangeText={setInclude}
+                style={{
+                    borderWidth: 1,
+                    borderColor: 'gray',
+                    borderRadius: 8,
+                    padding: 12,
+                    backgroundColor: 'white',
+                }}
+            />
+            <Button
+                title="Search"
+                onPress={updateSearch}
+                color="#2196F3"
             />
             {recipes.map((recipe) => (
                 <Text
