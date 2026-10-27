@@ -4,6 +4,54 @@ const db = new Database('database.db', { verbose: console.log });
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
+db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+        user_id INTEGER PRIMARY KEY,
+        username TEXT UNIQUE,
+        password TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS folders (
+        folder_id INTEGER PRIMARY KEY,
+        parent_folder_id INTEGER,
+        user_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+        FOREIGN KEY (parent_folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS recipes (
+        recipe_id INTEGER PRIMARY KEY,
+        folder_id INTEGER,
+        user_id INTEGER,
+        name TEXT,
+        difficulty INTEGER,
+        content BLOB,
+        isPrivate INTEGER,
+
+        FOREIGN KEY (folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS recipe_ingredients (
+        recipe_id INTEGER,
+        ingredient_id INTEGER PRIMARY KEY,
+        ingredient_name TEXT,
+        ingredient_amount REAL,
+        ingredient_unit TEXT,
+
+        FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS recipe_labels (
+        recipe_id INTEGER,
+        label_id INTEGER PRIMARY KEY,
+        label_content TEXT,
+        
+        FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
+    );
+`);
+
 /*
 // Object returned from user search
 const searchParams = {
@@ -55,8 +103,7 @@ const getFolderQuery = db.prepare(`
     WHERE user_id = ?
 `);
 
-export async function search(searchParams)
-{
+export async function search(searchParams) {
     /*
     // Placeholders for handling user input
     const incl = searchParams.IncludedIng.map(() => '?').join(', ');
@@ -64,7 +111,7 @@ export async function search(searchParams)
     const labels = searchParams.Labels.map(() => '?').join(', ');
     */
     console.log(db.prepare("SELECT * FROM recipes").all());
-    
+
     const incl = searchParams.IncludedIng.length
         ? searchParams.IncludedIng.map(() => '?').join(', ')
         : 'NULL';
@@ -151,7 +198,7 @@ export async function findUser(username) {
     return findUserQuery.get(username);
 }
 
-export function addFolder(name, userId, parent_folder_id = null) {
+export function addFolder(name, userId, parentFolderId = null) {
     return addFolderQuery.run(name, userId, parentFolderId).lastInsertRowid;
 }
 
@@ -160,68 +207,17 @@ export function getFolders(userId) {
 }
 
 export async function init() {
-    await db.exec(`
-        CREATE TABLE IF NOT EXISTS users (
-            user_id INTEGER PRIMARY KEY,
-            username TEXT UNIQUE,
-            password TEXT
-        );
-
-        CREATE TABLE IF NOT EXISTS folders (
-            folder_id INTEGER PRIMARY KEY,
-            parent_folder_id INTEGER,
-            user_id INTEGER NOT NULL,
-            name TEXT NOT NULL,
-            FOREIGN KEY (user_id) REFERENCES users(user_id)
-            FOREIGN KEY (parent_folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE
-        );
-
-        CREATE TABLE IF NOT EXISTS recipes (
-            recipe_id INTEGER PRIMARY KEY,
-            folder_id INTEGER,
-            user_id INTEGER,
-            name TEXT,
-            difficulty INTEGER,
-            content BLOB,
-            isPrivate INTEGER,
-
-            FOREIGN KEY (folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE,
-            FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
-        );
-
-        CREATE TABLE IF NOT EXISTS recipe_ingredients (
-            recipe_id INTEGER,
-            ingredient_id INTEGER PRIMARY KEY,
-            ingredient_name TEXT,
-            ingredient_amount REAL,
-            ingredient_unit TEXT,
-
-            FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
-        );
-
-        CREATE TABLE IF NOT EXISTS recipe_labels (
-            recipe_id INTEGER,
-            label_id INTEGER PRIMARY KEY,
-            label_content TEXT,
-            
-            FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
-        );
-    `);
-
-    const count = db.prepare(
-        'SELECT COUNT(*) AS total FROM recipes'
-    ).get();
+    const count = db.prepare('SELECT COUNT(*) AS total FROM recipes').get();
 
     if (count.total === 0) {
         const insert = db.prepare(`
             INSERT INTO recipes (name, difficulty)
             values (?, ?)
-            `);
+        `);
 
-            insert.run('Chicken Alfredo', 2);
-            insert.run('Chicken Soup', 1);
-            insert.run('Beef Tacos', 3);
-            insert.run('Pasta Salad', 2);
-
+        insert.run('Chicken Alfredo', 2);
+        insert.run('Chicken Soup', 1);
+        insert.run('Beef Tacos', 3);
+        insert.run('Pasta Salad', 2);
     }
 }

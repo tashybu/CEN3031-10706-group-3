@@ -21,11 +21,11 @@ app.use('/api/recipes', recipeRoutes);
 app.post('/signup', async (req, res) => {
 	const { username, password } = req.body;
 	const result = await findUser(username);
-	
-	if(result){
+
+	if (result) {
 		return res.sendStatus(204);
 	}
-	bcrypt.hash(password, 10, function(error, hash){addUser(username, hash)});
+	bcrypt.hash(password, 10, function (error, hash) { addUser(username, hash) });
 	return res.sendStatus(200);
 });
 
@@ -34,16 +34,16 @@ app.post('/login', async (req, res) => {
 	const result = await findUser(username);
 	const match = await verify(password, result.password)
 
-	if(match){
+	if (match) {
 		const userPayload = {
 			id: result.user_id,
 			username: username
 		}
 		const accessToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });
 
-		return res.json({token: accessToken});
+		return res.json({ token: accessToken });
 	}
-	else{return res.status(401);}
+	else { return res.status(401); }
 });
 
 function authenticate(req, res, next) {
@@ -59,11 +59,11 @@ function authenticate(req, res, next) {
 }
 
 app.post('/folders', authenticate, (req, res) => {
-	const { name, parent_folder_id } = req.body;
+	const { name, parentFolderId } = req.body;
 	if (!name) return res.status(400).json({ error: 'Name is required' });
 
-	const id = addFolder(name, req.user.id, parent_folder_id ?? null);
-	res.status(201).json({ id, name, parent_folder_id: parent_folder_id ?? null });
+	const id = addFolder(name, req.user.id, parentFolderId ?? null);
+	res.status(201).json({ id, name, parentFolderId: parentFolderId ?? null });
 });
 
 app.get('/folders', authenticate, (req, res) => {
