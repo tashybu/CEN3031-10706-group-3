@@ -10,6 +10,7 @@ const TextInputExample = () => {
         if(!username || !password)
         {
             Alert.alert('Error', 'Provide both user and password')
+            console.log('Error', 'Provide both user and password')
         }
 
         const response = await fetch('http://localhost:3000/signup', {
@@ -32,6 +33,7 @@ const TextInputExample = () => {
         if(!username || !password)
         {
             Alert.alert('Error', 'Provide both user and password')
+            console.log('Error', 'Provide both user and password')
         }
 
         const response = await fetch('http://localhost:3000/login', {
@@ -52,7 +54,7 @@ const TextInputExample = () => {
     {
         console.log('auth token', data.token);
     }
-    else {Alert.alert('failed login', data.message);}
+    else {Alert.alert('failed login', data.message); console.log('failed login');}
 
     }
 

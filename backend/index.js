@@ -19,6 +19,7 @@ await init();
 app.use('/api/recipes', recipeRoutes);
 
 app.post('/signup', async (req, res) => {
+	console.log(req.body);
 	const { username, password } = req.body;
 	const result = await findUser(username);
 
