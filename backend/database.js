@@ -53,6 +53,7 @@ export async function search(searchParams)
     const labels = searchParams.Labels.map(() => '?').join(', ');
     */
     console.log(db.prepare("SELECT * FROM recipes").all());
+    console.log(searchParams)
     
     const incl = searchParams.IncludedIng.length
         ? searchParams.IncludedIng.map(() => '?').join(', ')
@@ -198,11 +199,22 @@ export async function init() {
             INSERT INTO recipes (name, difficulty)
             values (?, ?)
             `);
+        const addIng = db.prepare(`
+            INSERT INTO recipe_ingredients (recipe_id, ingredient_name) VALUES (?, ?)
+            `);
 
-            insert.run('Chicken Alfredo', 2);
-            insert.run('Chicken Soup', 1);
-            insert.run('Beef Tacos', 3);
-            insert.run('Pasta Salad', 2);
+        insert.run('Chicken Alfredo', 2);
+        addIng.run(1, 'chicken');
+        addIng.run(1, 'alfredo');
+        insert.run('Chicken Soup', 1);
+        addIng.run(2, 'chicken');
+        addIng.run(2, 'soup');
+        insert.run('Beef Tacos', 3);
+        addIng.run(2, 'beef');
+        addIng.run(2, 'taco shell');
+        insert.run('Pasta Salad', 2);
+        addIng.run(2, 'pasta');
+        addIng.run(2, 'lettuce');
 
     }
 }
