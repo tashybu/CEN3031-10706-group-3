@@ -58,6 +58,6 @@ export const styles = StyleSheet.create({
         width: (screenWidth - 30),
         alignItems: 'center',
         marginBottom: 0,
-        backgroundColor: '#13a15cff',
+        //backgroundColor: '#13a15cff',
     },
 });

@@ -11,7 +11,9 @@ export const styles = StyleSheet.create({
     recipeObjectBody: {
         width: (screenWidth - 30),
         height: 90,
-        backgroundColor: '#d1d1d1ff', 
+        //backgroundColor: '#d1d1d1ff', 
+        backgroundColor:'rgba(208, 207, 207, 0.8)',
+        backdropFilter: 'blur(10px)',
         borderRadius: 8,
         position: 'absolute',
         bottom: 0,
@@ -19,14 +21,11 @@ export const styles = StyleSheet.create({
         padding: 6,
         justifyContent: 'center',
         
-        // Waydroid-safe shadow/elevation simulation
-        borderWidth: 2,
-        borderColor: '#656565ff', 
     },
     recipeText: {
         fontSize: 28,
         fontWeight: 'bold',
         textAlignVertical: 'center',
-        color: '#353535ff',
+        color: '#212121ff',
     },
 });
