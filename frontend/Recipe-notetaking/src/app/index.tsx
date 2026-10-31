@@ -1,5 +1,4 @@
 
-
 // export default function Index() {
 //     return <SearchBar />;
 // }
@@ -9,7 +8,7 @@ import {View, Text, Image, ScrollView, TextInput, StyleSheet, Button,} from 'rea
 import React, { useState } from 'react';
 
 import SearchBar from './searchbar';
-import FolderPage from './FolderPage';
+import FolderListScreen from '../screens/FolderListScreen';
 
 const App = () => {
 
@@ -19,7 +18,7 @@ const App = () => {
     <ScrollView>
         <View>
             <Button title="Toggle" onPress={() => setShowDetails(!showDetails)} />
-            {showDetails ? <SearchBar /> : <FolderPage />}
+            {showDetails ? <SearchBar /> : <FolderListScreen />}
         </View>
 
         {/* <TextInput
