@@ -9,16 +9,20 @@ import React, { useState } from 'react';
 
 import SearchBar from './searchbar';
 import FolderListScreen from '../screens/FolderListScreen';
+import TextInputExample from '../screens/LoginScreen';
 
 const App = () => {
 
-  const [showDetails, setShowDetails] = useState(false);
+  //const [showDetails, setShowDetails] = useState(false);
 
   return (
     <ScrollView>
-        <View>
+        {/* <View>
             <Button title="Toggle" onPress={() => setShowDetails(!showDetails)} />
             {showDetails ? <SearchBar /> : <FolderListScreen />}
+        </View> */}
+        <View>
+          <TextInputExample/>
         </View>
 
         {/* <TextInput
