@@ -91,10 +91,10 @@ const TextInputExample = () => {
                     color="#ff3318"
                 /> */}
                 <TouchableOpacity 
-                    onPress={handleRegister} 
+                    onPress={handleLogin} 
                     style={styles.loginButton}
                 >
-                    <Text style={styles.buttonText}>Register</Text>
+                    <Text style={styles.buttonText}>Login</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                     onPress={handleRegister} 
