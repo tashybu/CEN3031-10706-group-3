@@ -1,0 +1,150 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text } from 'react-native';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+
+const TextInputExample = () => {
+    const [username, onChangeUser] = useState('');
+    const [password, onChangePassword] = useState('');
+
+    const handleRegister = async () => {
+        if(!username || !password)
+        {
+            Alert.alert('Error', 'Provide both user and password')
+            console.log('Error', 'Provide both user and password')
+        }
+
+        const response = await fetch('http://localhost:3000/signup', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password,
+            }),
+        })
+
+        if(response.ok) {Alert.alert('Login now');}
+        else{Alert.alert('Register failed');}
+    }
+
+    const handleLogin = async () => {
+        if(!username || !password)
+        {
+            Alert.alert('Error', 'Provide both user and password')
+            console.log('Error', 'Provide both user and password')
+        }
+
+        const response = await fetch('http://localhost:3000/login', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password,
+            }),
+        });
+    
+    const data = await response.json();
+
+    if(response.ok)
+    {
+        console.log('auth token', data.token);
+    }
+    else {Alert.alert('failed login', data.message); console.log('failed login');}
+
+    }
+
+    return (
+        <SafeAreaProvider>
+            <SafeAreaView>
+                <TextInput
+                    style={styles.input}
+                    onChangeText={onChangeUser}
+                    value={username}
+                    placeholder="username"
+                    autoCorrect={false}
+                    enterKeyHint="next"
+                    textContentType='username'
+                />
+                <TextInput
+                    style={styles.input}
+                    onChangeText={onChangePassword}
+                    value={password}
+                    placeholder="password"
+                    autoCorrect={false}
+                    textContentType='password'
+                    secureTextEntry={true}
+                />
+                <View style={styles.container}>
+                {/* <Button
+                    title="Login"
+                    onPress={handleLogin}
+                    color="#2196F3"
+                />
+                <Button
+                    title="Register"
+                    onPress={handleRegister}
+                    color="#ff3318"
+                /> */}
+                <TouchableOpacity 
+                    onPress={handleRegister} 
+                    style={styles.loginButton}
+                >
+                    <Text style={styles.buttonText}>Register</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                    onPress={handleRegister} 
+                    style={styles.registerButton}
+                >
+                    <Text style={styles.buttonText}>Register</Text>
+                </TouchableOpacity>
+                </View>
+            </SafeAreaView>
+        </SafeAreaProvider>
+    );
+};
+
+const styles = StyleSheet.create({
+    input: {
+        height: 60,
+        margin: 12,
+        borderWidth: 1,
+        padding: 10,
+        fontSize: 20,
+        borderRadius: 8, 
+    },
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    loginButton: {
+        backgroundColor: '#2196F3',
+        width: 200,          // Or a fixed width like 250
+        height: 50,           // Explicit height
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 8,      // Rounded corners
+        alignSelf: 'center',  // Centers the button
+    },
+    registerButton: {
+        backgroundColor: '#ff3318',
+        width: 200,          // Or a fixed width like 250
+        height: 50,           // Explicit height
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 8,      // Rounded corners
+        alignSelf: 'center',  // Centers the button
+    },
+    buttonText: {
+        color: '#ffffff',
+        fontSize: 18,         // Adjust text size freely
+        fontWeight: 'bold',
+    },
+});
+
+export default TextInputExample;
