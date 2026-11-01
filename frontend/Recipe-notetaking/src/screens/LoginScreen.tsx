@@ -91,10 +91,10 @@ const TextInputExample = () => {
                     color="#ff3318"
                 /> */}
                 <TouchableOpacity 
-                    onPress={handleRegister} 
+                    onPress={handleLogin} 
                     style={styles.loginButton}
                 >
-                    <Text style={styles.buttonText}>Register</Text>
+                    <Text style={styles.buttonText}>Login</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                     onPress={handleRegister} 
@@ -111,11 +111,13 @@ const TextInputExample = () => {
 const styles = StyleSheet.create({
     input: {
         height: 60,
+        width: 600,
         margin: 12,
         borderWidth: 1,
         padding: 10,
-        fontSize: 20,
+        fontSize: 18,
         borderRadius: 8, 
+        alignSelf: 'center',
     },
     container: {
         flex: 1,
@@ -130,6 +132,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 8,      // Rounded corners
         alignSelf: 'center',  // Centers the button
+        marginTop: 8,
     },
     registerButton: {
         backgroundColor: '#ff3318',
@@ -139,6 +142,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 8,      // Rounded corners
         alignSelf: 'center',  // Centers the button
+        marginTop: 16,
     },
     buttonText: {
         color: '#ffffff',
