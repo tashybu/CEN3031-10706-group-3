@@ -2,9 +2,22 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 
-const TextInputExample = () => {
+import { useRouter } from 'expo-router';
+
+const LoginSreen = () => {
     const [username, onChangeUser] = useState('');
     const [password, onChangePassword] = useState('');
+
+    const router = useRouter();
+
+    const handleFakeLogin = () => {
+        console.log(`using Fake login button`);
+        
+        router.push({
+        pathname: '/goto_FolderListScreen', 
+        // params: { folderId, folderName },
+        });
+    };
 
     const handleRegister = async () => {
         if(!username || !password)
@@ -102,6 +115,12 @@ const TextInputExample = () => {
                 >
                     <Text style={styles.buttonText}>Register</Text>
                 </TouchableOpacity>
+                <TouchableOpacity 
+                    onPress={handleFakeLogin} 
+                    style={styles.registerButton}
+                >
+                    <Text style={styles.buttonText}>Fake Login</Text>
+                </TouchableOpacity>
                 </View>
             </SafeAreaView>
         </SafeAreaProvider>
@@ -151,4 +170,4 @@ const styles = StyleSheet.create({
     },
 });
 
-export default TextInputExample;
+export default LoginSreen;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 
-interface UseFolderParams {
+type UseFolderParams = {
   folderId: string;
   folderName: string;
 }
@@ -17,8 +17,9 @@ export const useFolder = ({ folderId, folderName }: UseFolderParams) => {
     const handleFolderPress = () => {
         setIsOpen((prev) => !prev);
         console.log(`Expanding ${folderId}`);
+        //current-folder-content  -  folder-details
         router.push({
-            pathname: '/folder-details', 
+            pathname: '/goto_CurrentFolderScreen', 
             params: { folderId, folderName },
         });
     };

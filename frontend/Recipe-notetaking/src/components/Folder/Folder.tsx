@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native'; // Make sure to import View and Text from react-native
+import { View, Text, TouchableOpacity } from 'react-native';
 import { styles } from './Folder.styles';
 import { useFolder } from './Folder.hook';
 

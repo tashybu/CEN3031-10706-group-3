@@ -1,7 +1,9 @@
 
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
-import { styles as folderStyle} from '../components/Folder/Folder.styles';
-import FolderObject from '../components/Folder/Folder'; // 1. Import your custom component
+//import { styles as folderStyle} from '../components/Folder/Folder.styles';
+import FolderObject from '../components/Folder/Folder';
+import LogoutButton from '@/components/LogoutButton/LogoutButton';
+import SearchBar from '../components/SearchBar/searchbar';
 
 //import {useFolder} from '../components/Folder/Folder.hook';
 export const generateCustomString = (length: number): string => {
@@ -16,15 +18,17 @@ export const generateCustomString = (length: number): string => {
   return result;
 };
 
-
-
 export default function FolderListScreen() {
     
     const numberOfFolders = 12; //this number should be coming from a global variable totalFoldersCreated or something like that.
     const foldersArray = Array(numberOfFolders).fill(null);
 
     return (
-        <ScrollView style={styles.container}> 
+        <ScrollView style={styles.container}>
+            <View>
+                <LogoutButton/>
+                <SearchBar/>
+            </View> 
             <Text style={styles.headerTitle}>Recipe Folders</Text>
             <View style={styles.gridContainer}>
                 {foldersArray.map((_, index) => (
