@@ -3,19 +3,18 @@
 //     return <SearchBar />;
 // }
 
-
 import {View, Text, Image, ScrollView, TextInput, StyleSheet, Button,} from 'react-native';
 import React, { useState } from 'react';
 
-import SearchBar from './searchbar';
+import SearchBar from '../components/SearchBar/searchbar';
 import FolderListScreen from '../screens/FolderListScreen';
-import TextInputExample from '../screens/LoginScreen';
+import LoginSreen from '../screens/LoginScreen';
 
 const App = () => {
   return (
     <ScrollView>
         <View>
-          <TextInputExample/>
+          <LoginSreen/>
         </View>
     </ScrollView>
   );

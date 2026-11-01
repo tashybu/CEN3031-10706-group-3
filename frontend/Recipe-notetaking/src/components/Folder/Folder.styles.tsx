@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
     folderContainer: {
@@ -29,8 +29,6 @@ export const styles = StyleSheet.create({
         left: 0,
         padding: 6,
         justifyContent: 'center',
-        
-        // Waydroid-safe shadow/elevation simulation
         borderWidth: 2,
         borderColor: '#dca832', 
     },

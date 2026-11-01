@@ -10,7 +10,7 @@ type Recipe = {
 
 export default function SearchBar() {
     const [search, setSearch] = useState('');
-    const [recipes, setRecipes] = useState([]);
+    const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [exclude, setExclude] = useState('');
     const [include, setInclude] = useState('');
 
@@ -27,9 +27,6 @@ export default function SearchBar() {
         const results = await recipeSearch(params.toString());
         setRecipes(results);
     }
-
-
-
 
     return (
         <View style={{ padding: 20 }}>

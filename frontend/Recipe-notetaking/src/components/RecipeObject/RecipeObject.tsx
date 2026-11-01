@@ -1,8 +1,8 @@
-import { View, Text, TouchableOpacity } from 'react-native'; // Make sure to import View and Text from react-native
+import { View, Text, TouchableOpacity } from 'react-native';
 import { styles } from './RecipeObject.styles';
 import { useRecipe } from './RecipeObject.hook';
 
-interface RecipeObjectProps {
+type RecipeObjectProps = {
     index: number;
     recipeObjectId: string;
     recipeName: string;
