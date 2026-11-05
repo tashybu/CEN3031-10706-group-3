@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 16,
-        backgroundColor: '#ed6b6bff', 
+        backgroundColor: '#f5f6f7', // #ed6b6bff 
     },
     headerTitle: {
         fontSize: 24,
