@@ -1,6 +1,6 @@
 
 import LoginScreen from '../screens/LoginScreen';
 
-export default function Page() {
+export default function goto_LoginScreen() {
     return <LoginScreen />;
 }

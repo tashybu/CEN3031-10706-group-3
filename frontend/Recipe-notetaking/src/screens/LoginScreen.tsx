@@ -73,7 +73,7 @@ const LoginSreen = () => {
 
     return (
         <SafeAreaProvider>
-            <SafeAreaView>
+            <SafeAreaView style={styles.background}>
                 <TextInput
                     style={styles.input}
                     onChangeText={onChangeUser}
@@ -128,6 +128,9 @@ const LoginSreen = () => {
 };
 
 const styles = StyleSheet.create({
+    background: {
+        backgroundColor: '#f2ebd0ff',
+    },
     input: {
         height: 60,
         width: 600,
@@ -137,6 +140,7 @@ const styles = StyleSheet.create({
         fontSize: 18,
         borderRadius: 8, 
         alignSelf: 'center',
+        backgroundColor: '#ffffffff'
     },
     container: {
         flex: 1,

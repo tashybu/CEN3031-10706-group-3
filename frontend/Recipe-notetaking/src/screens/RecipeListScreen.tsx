@@ -18,14 +18,14 @@ export default function RecipeListScreen() {
 
     return  (
         <ScrollView style={styles.container}> 
-            <Text style={styles.headerTitle}>Recipe List from {folderName}</Text>
+            <Text style={styles.headerTitle}>Recipe List from folder: {folderName}</Text>
             <View style={styles.listContainer}>
                 {recipesArray.map((_, index) => (
                 <View key={index} style={styles.listItem}>
                     <RecipeObject 
                         index={index} 
                         recipeObjectId={`recipe-${index + 1}`} 
-                        recipeName={`SomeName`} 
+                        recipeName={`Recipe Name`} 
                     />
                 </View>
                 ))}
@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 16,
-        backgroundColor: '#ed6b6bff', 
+        backgroundColor: '#f2ebd0ff', //#ed6b6bff  #f3f4f6ff
     },
     headerTitle: {
         fontSize: 36,
