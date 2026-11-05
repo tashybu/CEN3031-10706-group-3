@@ -16,10 +16,10 @@ export const useRecipe = ({ recipeObjectId, recipeName }: UseFolderParams) => {
     const handleRecipePress = () => {
         setIsOpen((prev) => !prev);
         console.log(`Expanding ${recipeObjectId}`);
-        // router.push({
-        //     pathname: '/folder-details', // Make sure this file exists in your app/router folder!
-        //     params: { folderId, folderName },
-        // });
+        router.push({
+            pathname: '/goto_RecipeScreen', // Make sure this file exists in /app folder!
+            //params: { folderId, folderName },
+        });
     };
 
     // const handleFavoriteToggle = () => {
