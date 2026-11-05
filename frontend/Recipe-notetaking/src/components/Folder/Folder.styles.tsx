@@ -9,19 +9,19 @@ export const styles = StyleSheet.create({
     backTab: {
         width: 50,
         height: 18,
-        backgroundColor: '#eec35f', 
+        backgroundColor: '#fdd576ff', // #eec35f
         borderTopLeftRadius: 8,
         borderTopRightRadius: 8,
         position: 'absolute',
         top: 2,
         left: 0,
         borderWidth: 2,
-        borderColor: '#dca832',
+        borderColor: '#dca832', // #dca832
     },
     folderBody: {
         width: 120,
         height: 76,
-        backgroundColor: '#eec35f', 
+        backgroundColor: '#fdd576ff', // #eec35f
         borderRadius: 8,
         borderTopLeftRadius: 0,   
         position: 'absolute',
@@ -35,6 +35,6 @@ export const styles = StyleSheet.create({
     folderText: {
         fontSize: 14,
         fontWeight: 'bold',
-        color: '#555',
+        color: '#141414ff',
     },
 });
