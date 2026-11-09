@@ -1,9 +1,7 @@
 
-
-// Here we should render the list of Recipes stored in a particular folder
-
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import SearchBar from '../components/SearchBar/searchbar';
 import RecipeObject from '../components/RecipeObject/RecipeObject';
 
 export default function RecipeListScreen() {
@@ -18,7 +16,8 @@ export default function RecipeListScreen() {
 
     return  (
         <ScrollView style={styles.container}> 
-            <Text style={styles.headerTitle}>Recipe List from folder: {folderName}</Text>
+            <Text style={styles.headerTitle}>All Recipes List</Text>
+            <SearchBar/>
             <View style={styles.listContainer}>
                 {recipesArray.map((_, index) => (
                 <View key={index} style={styles.listItem}>

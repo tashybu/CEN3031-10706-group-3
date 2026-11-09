@@ -1,6 +1,6 @@
 // app/folder-details.tsx
-import RecipeListScreen from '../screens/RecipeListScreen';
+import CurrentFolderRecipeListScreen from '../screens/CurrentFolderRecipesScreen';
 
-export default function goto_RecipeListScreen() {
-    return <RecipeListScreen />;
+export default function goto_RecipeScreen() {
+    return <CurrentFolderRecipeListScreen />;
 }

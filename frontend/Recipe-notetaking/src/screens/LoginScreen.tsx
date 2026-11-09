@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text } from 'react-native';
+import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text, Platform } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useRouter } from 'expo-router';
@@ -43,8 +43,7 @@ const LoginSreen = () => {
     }
 
     const handleLogin = async () => {
-        if(!username || !password)
-        {
+        if(!username || !password) {
             Alert.alert('Error', 'Provide both user and password')
             console.log('Error', 'Provide both user and password')
         }
@@ -61,13 +60,27 @@ const LoginSreen = () => {
             }),
         });
     
-    const data = await response.json();
-
-    if(response.ok)
-    {
-        console.log('auth token', data.token);
-    }
-    else {Alert.alert('failed login', data.message); console.log('failed login');}
+        const data = await response.json();
+        const usrId = data.user_id;
+        console.log(JSON.stringify(data, null, 2));
+        
+        if(response.ok)
+        {
+            // if (Platform.OS === 'web') {
+            //     // Runs if opened in a browser (Firefox, Chrome, etc.)
+            //     //window.alert('Login now');
+            //     alert('Login now');
+            // } else {
+            //     // Runs if opened on iOS or Android app
+            //     Alert.alert('Login now');
+            // }
+            //console.log('auth token', data.token);
+            router.push({
+            pathname: '/goto_FolderListScreen', 
+            params: { username, usrId},
+            });
+        }
+        else {Alert.alert('failed login', data.message); console.log('failed login');}
 
     }
 

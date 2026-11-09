@@ -23,23 +23,29 @@ db.exec(`
     CREATE TABLE IF NOT EXISTS recipes (
         recipe_id INTEGER PRIMARY KEY,
         folder_id INTEGER,
-        user_id INTEGER,
+        user_id INTEGER NOT NULL,
         name TEXT,
         difficulty INTEGER,
-        content BLOB,
+        instructions TEXT,
         isPrivate INTEGER,
 
         FOREIGN KEY (folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE,
-        FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS ingredients (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ingredient_name TEXT NOT NULL UNIQUE
     );
 
     CREATE TABLE IF NOT EXISTS recipe_ingredients (
         recipe_id INTEGER,
-        ingredient_id INTEGER PRIMARY KEY,
-        ingredient_name TEXT,
+        ingredient_id INTEGER,
         ingredient_amount REAL,
         ingredient_unit TEXT,
 
+        PRIMARY KEY (recipe_id, ingredient_id),
+        FOREIGN KEY (ingredient_id) REFERENCES ingredients(id),
         FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
     );
 
@@ -64,7 +70,7 @@ const searchParams = {
 */
 
 const getIngredientsQuery = db.prepare(`
-    SELECT ingredient_id, ingredient_name, ingredient_amount, ingredient_unit
+    SELECT ingredient_id, ingredient_amount, ingredient_unit
     FROM recipe_ingredients
     WHERE recipe_id = ?
 `);
@@ -74,6 +80,12 @@ const getLabelsQuery = db.prepare(`
     FROM recipe_labels
     WHERE recipe_id = ?
 `);
+
+// const getRecipeNameQuery = db.prepare(`
+//     SELECT *
+//     FROM recipes
+
+// `);
 
 const getRecipeQuery = db.prepare(`
     SELECT *
@@ -211,25 +223,48 @@ export async function init() {
     const count = db.prepare('SELECT COUNT(*) AS total FROM recipes').get();
 
     if (count.total === 0) {
-        const insert = db.prepare(`
-            INSERT INTO recipes (name, difficulty)
-            values (?, ?)
-            `);
-        const addIng = db.prepare(`
-            INSERT INTO recipe_ingredients (recipe_id, ingredient_name) VALUES (?, ?)
-            `);
+        // db.prepare(`
+        //     INSERT OR IGNORE INTO users (user_id, username) 
+        //     VALUES (?, ?)
+        // `).run(5, 'TestUser');
 
-        insert.run('Chicken Alfredo', 2);
+        const createFolder = db.prepare(`
+            INSERT INTO folders (folder_id, user_id, name)
+            VALUES (?, ?, ?)
+        `);
+        createFolder.run(1, 3, 'first');
+        createFolder.run(2, 3, 'second');
+        createFolder.run(3, 3, 'third');
+        createFolder.run(4, 3, 'fourth');
+
+        const insert = db.prepare(`
+            INSERT INTO recipes (recipe_id, folder_id, user_id, name, difficulty)
+            VALUES (?, ?, ?, ?, ?)
+        `);
+
+        const addIng = db.prepare(`
+            INSERT INTO ingredients (id, ingredient_name) VALUES (?, ?)
+        `);
+
         addIng.run(1, 'chicken');
-        addIng.run(1, 'alfredo');
-        insert.run('Chicken Soup', 1);
-        addIng.run(2, 'chicken');
-        addIng.run(2, 'soup');
-        insert.run('Beef Tacos', 3);
-        addIng.run(2, 'beef');
-        addIng.run(2, 'taco shell');
-        insert.run('Pasta Salad', 2);
-        addIng.run(2, 'pasta');
-        addIng.run(2, 'lettuce');
+        addIng.run(2, 'alfredo');
+        addIng.run(4, 'soup');
+        addIng.run(5, 'beef');
+        addIng.run(6, 'taco shell');
+        addIng.run(7, 'pasta');
+        addIng.run(8, 'lettuce');
+
+        insert.run(1, 1, 3,'Chicken Alfredo', 2);
+        insert.run(2, 1, 3,'Chicken Soup', 1);
+        insert.run(3, 1, 3,'Beef Tacos', 3);
+        insert.run(4, 1, 3,'Pasta Salad', 2);
     }
 }
+
+/////////////////////////////////////////////////
+export function getUserFolders(userId) {
+    return getUserFoldersQuery.all(userId);
+}
+const getUserFoldersQuery = db.prepare(`
+    SELECT name FROM folders WHERE user_id = ?
+`).pluck();
