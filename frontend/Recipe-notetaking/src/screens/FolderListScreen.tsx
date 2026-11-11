@@ -1,36 +1,35 @@
 
 import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import FolderObject from '../components/Folder/Folder';
 import LogoutButton from '@/components/LogoutButton/LogoutButton';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-export const generateCustomString = (length: number): string => {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-  let result = '';
+// export const generateCustomString = (length: number): string => {
+//   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+//   let result = '';
   
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * chars.length);
-    result += chars[randomIndex];
-  }
+//   for (let i = 0; i < length; i++) {
+//     const randomIndex = Math.floor(Math.random() * chars.length);
+//     result += chars[randomIndex];
+//   }
   
-  return result;
-};
+//   return result;
+// };
 
 export default function FolderListScreen() {
     
     //const numberOfFolders = 12; //this number should be coming from a global variable totalFoldersCreated or something like that.
     //const foldersArray = Array(numberOfFolders).fill(null); // use this to show in view how it should look like
 
-    const { usrId, username } = useLocalSearchParams<{ 
-        usrId: string;
+    const { userId, username } = useLocalSearchParams<{ 
+        userId: string;
         username: string;  
     }>();
 
-    const parsedUserId = usrId ? parseInt(usrId, 10) : null;
+    const parsedUserId = userId ? parseInt(userId, 10) : null;
     const [folderNames, setFolderNames] = useState<string[]>([]);
-
-    console.log("Folder names are: ", folderNames);
+    console.log("FolderListScreen -> Folder names are: ", folderNames);
 
     const router = useRouter();
 
@@ -46,21 +45,20 @@ export default function FolderListScreen() {
 
                 const data = await response.json();
                 setFolderNames(data);
-                
             } 
             catch (error) {
-                    console.error("Failed to fetch recipes:", error);
+                console.error("Failed to fetch folders:", error);
             }
         }
         loadUserFolders();
     }, []);
 
     const handle_allRecipesButton = async () => {
-        console.log(`using Fake login button`);
-        
+        // console.log(`using All Recipes button`);
+        // console.log("from FolderListCreen.tsx -> userId is: ", userId);
         router.push({
-        pathname: '/goto_RecipeListScreen', 
-        // params: { folderId, folderName },
+            pathname: '/goto_allRecipeListScreen', 
+            params: { userId },
         });
     }
 
@@ -77,12 +75,12 @@ export default function FolderListScreen() {
                 </TouchableOpacity>
             </View> 
             <View style={styles.gridContainer}>
-                {folderNames.map((_, index) => (
-                <View key={index} style={styles.gridItem}>
+                {folderNames.map((folder: any, index) => (
+                <View key={folder.folder_id || index} style={styles.gridItem}>
                     <FolderObject 
                         index={index} 
-                        folderId={`folder-${index + 1}`} 
-                        folderName={folderNames[index]} 
+                        folderId={folder.folder_id} 
+                        folderName={folder.name} 
                     />
                 </View>
                 ))}
@@ -108,12 +106,15 @@ export const styles = StyleSheet.create({
     gridContainer: {
         flexDirection: 'row',     
         flexWrap: 'wrap',         
-        justifyContent: 'center', 
+        justifyContent: 'flex-start',
         alignItems: 'center',     
-        gap: 12,                  
+        //gap: 12,   
+        marginTop: 40,               
     },
     gridItem: {
-        width: (screenWidth - 240) / 3, 
+        //width: (screenWidth - 240) / 3,
+        width: '30%',
+        //margin: '1.5%', 
         alignItems: 'center',          
         marginBottom: 16,
         //backgroundColor: '#57a0dfff',

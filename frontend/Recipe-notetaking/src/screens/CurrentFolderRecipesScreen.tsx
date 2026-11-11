@@ -1,8 +1,8 @@
 
 // Here we should render the list of Recipes stored in a particular folder
-
+import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import RecipeObject from '../components/RecipeObject/RecipeObject';
 
 export default function CurrentFolderRecipeListScreen() {
@@ -12,18 +12,42 @@ export default function CurrentFolderRecipeListScreen() {
         folderName: string; 
     }>();
 
-    const numberOfRecipes = 120; //this number should be coming from the current folder opened which stores recipes.
-    const recipesArray = Array(numberOfRecipes).fill(null);
+    const parsedfolderId = folderId ? parseInt(folderId, 10) : null;
+    const [folderRecipes, setfolderRecipes] = useState<string[]>([]);
+    console.log("CurrentFolderRecipesScreen -> folderId is: ", folderId);
+    console.log("CurrentFolderRecipesScreen -> recipe names are: ", folderRecipes);
+
+    const router = useRouter();
+    
+    useEffect(() => {
+        async function loadFolderRecipes() {
+            try {
+                const response = await fetch(`http://localhost:3000/userFolderRecipes?folder_id=${parsedfolderId}`, { // LATER IT CAN BE userFolderRecipesAndSubfolders?
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                });
+
+                const data = await response.json();
+                setfolderRecipes(data);
+            } 
+            catch (error) {
+                console.error("Failed to fetch folders:", error);
+            }
+        }
+        loadFolderRecipes();
+    }, []);
 
     return  (
         <ScrollView style={styles.container}> 
             <View style={styles.listContainer}>
-                {recipesArray.map((_, index) => (
+                {folderRecipes.map((folder: any, index) => (
                 <View key={index} style={styles.listItem}>
                     <RecipeObject 
                         index={index} 
-                        recipeObjectId={`recipe-${index + 1}`} 
-                        recipeName={`Recipe Name`} 
+                        recipeObjectId={folder.recipe_id}
+                        recipeName={folder.name} 
                     />
                 </View>
                 ))}

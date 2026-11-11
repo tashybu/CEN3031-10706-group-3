@@ -18,9 +18,10 @@ export default function FolderObject({ index, folderId, folderName }: FolderObje
             <View style={styles.backTab} />
             <View style={styles.folderBody}>
                 <Text style={styles.folderText}>
-                    {folderName} ({index + 1})
+                    {folderName} 
                 </Text>
             </View>
         </TouchableOpacity>
     );
 }
+//({index + 1}) next to {folderName} to show the index

@@ -17,7 +17,7 @@ export default function RecipeObject({ index, recipeObjectId, recipeName }: Reci
         <TouchableOpacity onPress={handleRecipePress} style={styles.folderContainer}>
             <View style={styles.recipeObjectBody}>
                 <Text style={styles.recipeText}>
-                    {recipeName} ({index + 1})
+                    {index + 1}{". "}{recipeName} 
                 </Text>
             </View>
         </TouchableOpacity>

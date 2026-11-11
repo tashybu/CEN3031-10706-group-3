@@ -1,30 +1,56 @@
 
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useState, useEffect } from 'react';
+import { useLocalSearchParams} from 'expo-router';
 import SearchBar from '../components/SearchBar/searchbar';
 import RecipeObject from '../components/RecipeObject/RecipeObject';
 
-export default function RecipeListScreen() {
+export default function AllRecipeListScreen() {
 
-    const { folderId, folderName } = useLocalSearchParams<{ 
-        folderId: string; 
-        folderName: string; 
+    const { userId } = useLocalSearchParams<{ 
+        userId: string; 
     }>();
+    console.log("from AllRecipeListScreen.ts -> userId is: ", userId);
+    //const numberOfRecipes = 120; //this number should be coming from the current folder opened which stores recipes.
+    //const recipesArray = Array(numberOfRecipes).fill(null);
 
-    const numberOfRecipes = 120; //this number should be coming from the current folder opened which stores recipes.
-    const recipesArray = Array(numberOfRecipes).fill(null);
+    const parsedUserId = userId ? parseInt(userId, 10) : null;
+    const [recipeNames, setRecipeNames] = useState<string[]>([]);
+
+    console.log("from AllRecipeListScreen.ts -> data is: ", recipeNames, userId);
+    
+    useEffect(() => {
+        async function load_allUserRecipes() {
+            try {
+                const response = await fetch(`http://localhost:3000/userAllRecipes?user_id=${parsedUserId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                });
+
+                const data = await response.json();
+                
+                setRecipeNames(data);
+            } 
+            catch (error) {
+                console.error("Failed to fetch folders:", error);
+            }
+        }
+        load_allUserRecipes();
+    }, []);
 
     return  (
         <ScrollView style={styles.container}> 
             <Text style={styles.headerTitle}>All Recipes List</Text>
             <SearchBar/>
             <View style={styles.listContainer}>
-                {recipesArray.map((_, index) => (
+                {recipeNames.map((recipe: any, index)=> (
                 <View key={index} style={styles.listItem}>
                     <RecipeObject 
                         index={index} 
-                        recipeObjectId={`recipe-${index + 1}`} 
-                        recipeName={`Recipe Name`} 
+                        recipeObjectId={recipe.recipe_id} 
+                        recipeName={recipe.name} 
                     />
                 </View>
                 ))}

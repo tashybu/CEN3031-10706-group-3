@@ -1,5 +1,5 @@
 import express from 'express';
-import { init, addUser, findUser, addFolder, getFolders, getUserFolders } from './database.js';
+import { init, addUser, findUser, addFolder, getFolders, getUserFolders, getUserAllRecipes,getFolderRecipes } from './database.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -111,8 +111,43 @@ app.get('/userFolders', async (req, res) => {
     }
 
 	try {
-        const recipes = await getUserFolders(user_id);
-        return res.json(recipes);
+        const userFolders = await getUserFolders(user_id);
+        return res.json(userFolders);
+    } 
+	catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+});
+
+app.get('/userAllRecipes', async (req, res) => {
+    const { user_id } = req.query;
+	
+	if (!user_id) {
+        return res.status(400).json({ error: "Missing user_id query parameter" });
+    }
+
+	try {
+        const allRecipes = await getUserAllRecipes(user_id);
+        return res.json(allRecipes);
+    } 
+	catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+});
+
+
+app.get('/userFolderRecipes', async (req, res) => {
+    const { folder_id } = req.query;
+	
+	if (!folder_id) {
+        return res.status(400).json({ error: "Missing user_id query parameter" });
+    }
+
+	try {
+        const folderRecipes = await getFolderRecipes(folder_id);
+        return res.json(folderRecipes);
     } 
 	catch (error) {
         console.error(error);

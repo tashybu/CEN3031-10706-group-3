@@ -266,5 +266,19 @@ export function getUserFolders(userId) {
     return getUserFoldersQuery.all(userId);
 }
 const getUserFoldersQuery = db.prepare(`
-    SELECT name FROM folders WHERE user_id = ?
-`).pluck();
+    SELECT name, folder_id FROM folders WHERE user_id = ?
+`)
+
+export function getUserAllRecipes(userId) {
+    return getUserAllRecipesquery.all(userId);
+}
+const getUserAllRecipesquery = db.prepare(`
+    SELECT name, recipe_id FROM recipes WHERE user_id = ?
+`)
+
+export function getFolderRecipes(folderId) {
+    return getFolderRecipesquery.all(folderId);
+}
+const getFolderRecipesquery = db.prepare(`
+    SELECT name, recipe_id FROM recipes WHERE folder_id = ?
+`)

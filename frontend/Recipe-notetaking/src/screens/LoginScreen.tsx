@@ -20,6 +20,7 @@ const LoginSreen = () => {
     };
 
     const handleRegister = async () => {
+        console.log(`using Register button`); 
         if(!username || !password)
         {
             Alert.alert('Error', 'Provide both user and password')
@@ -43,6 +44,7 @@ const LoginSreen = () => {
     }
 
     const handleLogin = async () => {
+        console.log(`using Login button`); 
         if(!username || !password) {
             Alert.alert('Error', 'Provide both user and password')
             console.log('Error', 'Provide both user and password')
@@ -61,7 +63,7 @@ const LoginSreen = () => {
         });
     
         const data = await response.json();
-        const usrId = data.user_id;
+        const userId = data.user_id;
         console.log(JSON.stringify(data, null, 2));
         
         if(response.ok)
@@ -77,7 +79,7 @@ const LoginSreen = () => {
             //console.log('auth token', data.token);
             router.push({
             pathname: '/goto_FolderListScreen', 
-            params: { username, usrId},
+            params: { username, userId},
             });
         }
         else {Alert.alert('failed login', data.message); console.log('failed login');}
