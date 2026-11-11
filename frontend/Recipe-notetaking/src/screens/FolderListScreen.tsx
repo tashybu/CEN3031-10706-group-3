@@ -27,7 +27,7 @@ export default function FolderListScreen() {
         username: string;  
     }>();
 
-    const parsedUserId = userId ? parseInt(userId, 10) : null;
+    const parsedUserId = userId ? Number.parseInt(userId, 10) : null;
     const [folderNames, setFolderNames] = useState<string[]>([]);
     console.log("FolderListScreen -> Folder names are: ", folderNames);
 
@@ -50,8 +50,10 @@ export default function FolderListScreen() {
                 console.error("Failed to fetch folders:", error);
             }
         }
-        loadUserFolders();
-    }, []);
+        loadUserFolders().catch((error) => {
+            console.error("Unhandled error in loadUserFolders:", error);
+        });
+    }, [parsedUserId]);
 
     const handle_allRecipesButton = async () => {
         // console.log(`using All Recipes button`);

@@ -14,7 +14,7 @@ export default function AllRecipeListScreen() {
     //const numberOfRecipes = 120; //this number should be coming from the current folder opened which stores recipes.
     //const recipesArray = Array(numberOfRecipes).fill(null);
 
-    const parsedUserId = userId ? parseInt(userId, 10) : null;
+    const parsedUserId = userId ? Number.parseInt(userId, 10) : null;
     const [recipeNames, setRecipeNames] = useState<string[]>([]);
 
     console.log("from AllRecipeListScreen.ts -> data is: ", recipeNames, userId);
@@ -37,8 +37,10 @@ export default function AllRecipeListScreen() {
                 console.error("Failed to fetch folders:", error);
             }
         }
-        load_allUserRecipes();
-    }, []);
+        load_allUserRecipes().catch((error) => {
+            console.error("Unhandled error in load_allUserRecipes:", error);
+        });
+    }, [parsedUserId]);
 
     return  (
         <ScrollView style={styles.container}> 

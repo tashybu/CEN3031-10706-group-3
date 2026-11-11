@@ -12,7 +12,7 @@ export default function CurrentFolderRecipeListScreen() {
         folderName: string; 
     }>();
 
-    const parsedfolderId = folderId ? parseInt(folderId, 10) : null;
+    const parsedfolderId = folderId ? Number.parseInt(folderId, 10) : null;
     const [folderRecipes, setfolderRecipes] = useState<string[]>([]);
     console.log("CurrentFolderRecipesScreen -> folderId is: ", folderId);
     console.log("CurrentFolderRecipesScreen -> recipe names are: ", folderRecipes);
@@ -36,8 +36,10 @@ export default function CurrentFolderRecipeListScreen() {
                 console.error("Failed to fetch folders:", error);
             }
         }
-        loadFolderRecipes();
-    }, []);
+        loadFolderRecipes().catch((error) => {
+            console.error("Unhandled error in loadFolderRecipes:", error);
+        });
+    }, [parsedfolderId]);
 
     return  (
         <ScrollView style={styles.container}> 
