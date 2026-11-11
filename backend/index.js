@@ -1,22 +1,28 @@
 import express from 'express';
-import { init, addUser, findUser, addFolder, getFolders } from './database.js';
+import { init, addUser, findUser, addFolder, getFolders, getUserFolders, getUserAllRecipes,getFolderRecipes } from './database.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
-import recipeRoutes from './recipesearch.js';
+import router from './recipesearch.js';
 
+import 'dotenv/config';
 const app = express();
 const PORT = 3000;
-dotenv.config();
+
 const JWT_SECRET = process.env.JWT_SECRET;
+// console.log("JWT_SECRET is:", JWT_SECRET); // Should print your secret
+
+if (!JWT_SECRET) {
+    throw new Error("FATAL ERROR: JWT_SECRET is not defined.");
+}                                                                                                                               
 
 app.use(cors());
 app.use(express.json());
 
 await init();
 
-app.use('/api/recipes', recipeRoutes);
+app.use('/api/recipes', router);
 
 app.post('/signup', async (req, res) => {
 	console.log(req.body);
@@ -24,27 +30,42 @@ app.post('/signup', async (req, res) => {
 	const result = await findUser(username);
 
 	if (result) {
-		return res.sendStatus(204);
+		return res.status(409).json({ error: "Username is already taken" });
 	}
-	bcrypt.hash(password, 10, function (error, hash) { addUser(username, hash) });
-	return res.sendStatus(200);
+	try {
+		const hash = await bcrypt.hash(password, 10);
+		await addUser(username, hash);
+		console.log("user succesfully registered!"); 
+		return res.sendStatus(200);    
+	} catch (error) {
+		return res.status(500).json({ error: "Failed to register user" });
+	}
 });
 
 app.post('/login', async (req, res) => {
 	const { username, password } = req.body;
 	const result = await findUser(username);
+
+	if (!result) {
+		return res.status(401).json({ error: "Invalid username or password" });
+	}
+
 	const match = await verify(password, result.password)
 
 	if (match) {
+		console.log("correct username and password...");
 		const userPayload = {
 			id: result.user_id,
 			username: username
 		}
 		const accessToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });
 
-		return res.json({ token: accessToken });
+		return res.json({ 
+			token: accessToken,
+			user_id: result.user_id,
+		});
 	}
-	else { return res.status(401); }
+	else { return res.status(401); } 
 });
 
 function authenticate(req, res, next) {
@@ -79,3 +100,58 @@ async function verify(password, hash) {
 	const isMatch = await bcrypt.compare(password, hash);
 	return isMatch;
 }
+
+//////////////////////////////////////////////////////////////////////////////
+app.get('/userFolders', async (req, res) => {
+    // 1. Extracting user_id
+    const { user_id } = req.query;
+	
+	if (!user_id) {
+        return res.status(400).json({ error: "Missing user_id query parameter" });
+    }
+
+	try {
+        const userFolders = await getUserFolders(user_id);
+        return res.json(userFolders);
+    } 
+	catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+});
+
+app.get('/userAllRecipes', async (req, res) => {
+    const { user_id } = req.query;
+	
+	if (!user_id) {
+        return res.status(400).json({ error: "Missing user_id query parameter" });
+    }
+
+	try {
+        const allRecipes = await getUserAllRecipes(user_id);
+        return res.json(allRecipes);
+    } 
+	catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+});
+
+
+app.get('/userFolderRecipes', async (req, res) => {
+    const { folder_id } = req.query;
+	
+	if (!folder_id) {
+        return res.status(400).json({ error: "Missing user_id query parameter" });
+    }
+
+	try {
+        const folderRecipes = await getFolderRecipes(folder_id);
+        return res.json(folderRecipes);
+    } 
+	catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+});
+

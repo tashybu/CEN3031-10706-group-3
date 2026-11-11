@@ -36,5 +36,6 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: 'bold',
         color: '#141414ff',
+        marginLeft: 8,
     },
 });

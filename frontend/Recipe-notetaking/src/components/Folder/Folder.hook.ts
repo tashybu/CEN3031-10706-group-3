@@ -9,7 +9,6 @@ type UseFolderParams = {
 
 export const useFolder = ({ folderId, folderName }: UseFolderParams) => {
 //export const useFolder = () => {
-
     const [isFavorite, setIsFavorite] = useState<boolean>(false);
     const [isOpen, setIsOpen] = useState(false);
     const router = useRouter();
@@ -17,9 +16,8 @@ export const useFolder = ({ folderId, folderName }: UseFolderParams) => {
     const handleFolderPress = () => {
         setIsOpen((prev) => !prev);
         console.log(`Expanding ${folderId}`);
-        //current-folder-content  -  folder-details
         router.push({
-            pathname: '/goto_CurrentFolderScreen', 
+            pathname: '/goto_CurrentFolderRecipeListScreen', 
             params: { folderId, folderName },
         });
     };
