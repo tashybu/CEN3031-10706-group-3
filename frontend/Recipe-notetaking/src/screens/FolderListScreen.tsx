@@ -33,6 +33,28 @@ export default function FolderListScreen() {
 
     const router = useRouter();
 
+    useEffect(() => {
+        async function loadUserFolders() {
+            try {
+                const response = await fetch(`http://localhost:3000/userFolders?user_id=${parsedUserId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                });
+
+                const data = await response.json();
+                setFolderNames(data);
+            } 
+            catch (error) {
+                console.error("Failed to fetch folders:", error);
+            }
+        }
+        loadUserFolders().catch((error) => {
+            console.error("Unhandled error in loadUserFolders:", error);
+        });
+    }, [parsedUserId]);
+
     const handle_allRecipesButton = async () => {
         // console.log(`using All Recipes button`);
         // console.log("from FolderListCreen.tsx -> userId is: ", userId);
