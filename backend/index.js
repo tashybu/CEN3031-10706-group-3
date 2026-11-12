@@ -1,5 +1,5 @@
 import express from 'express';
-import { init, addUser, findUser, addFolder, getFolders, getUserFolders, getUserAllRecipes,getFolderRecipes } from './database.js';
+import { init, addUser, findUser, addFolder, getFolders, getUserFolders, getUserAllRecipes,getFolderRecipes, clearDatabase } from './database.js';
 import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -155,3 +155,8 @@ app.get('/userFolderRecipes', async (req, res) => {
     }
 });
 
+
+app.post('/clearDatabase', async (req, res) => {
+	const response = await clearDatabase();
+	return res.json(response);
+});

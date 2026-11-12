@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import bcrypt from 'bcryptjs';
 
 const db = new Database('database.db', { verbose: console.log });
 db.pragma('journal_mode = WAL');
@@ -223,10 +224,13 @@ export async function init() {
     const count = db.prepare('SELECT COUNT(*) AS total FROM recipes').get();
 
     if (count.total === 0) {
-        // db.prepare(`
-        //     INSERT OR IGNORE INTO users (user_id, username) 
-        //     VALUES (?, ?)
-        // `).run(5, 'TestUser');
+
+        const hash = await bcrypt.hash("123", 10);
+        const createUser = db.prepare(`
+            INSERT OR IGNORE INTO users (user_id, username, password) 
+            VALUES (?, ?, ?)
+        `);
+        createUser.run(3, 'Ann', hash);
 
         const createFolder = db.prepare(`
             INSERT INTO folders (folder_id, user_id, name)
@@ -282,3 +286,37 @@ export function getFolderRecipes(folderId) {
 const getFolderRecipesquery = db.prepare(`
     SELECT name, recipe_id FROM recipes WHERE folder_id = ?
 `)
+
+export function clearDatabase() {
+    // 1. Temporarily disable foreign key constraints to prevent order-of-deletion conflicts
+    db.exec('PRAGMA foreign_keys = OFF;');
+
+    try {
+        // 2. Run deletions inside a transaction for atomicity and performance
+        const clearTransaction = db.transaction(() => {
+            db.exec('DELETE FROM recipe_ingredients;');
+            db.exec('DELETE FROM recipe_labels;');
+            db.exec('DELETE FROM recipes;');
+            db.exec('DELETE FROM folders;');
+            db.exec('DELETE FROM ingredients;');
+            db.exec('DELETE FROM users;');
+
+            // 3. Reset auto-increment counters for tables that use sequences
+            db.exec("DELETE FROM sqlite_sequence WHERE name IN ('ingredients', 'users', 'folders', 'recipes');");
+        });
+
+        clearTransaction();
+        console.log('All table entries cleared successfully.');
+
+        return { success: true, message: 'All tables cleared successfully!' };
+        
+    } catch (error) {
+        console.error('Error clearing database tables:', error);
+        // Throw the error so the route handler can catch it
+        throw error;
+        
+    } finally {
+        // 4. Always re-enable foreign keys
+        db.exec('PRAGMA foreign_keys = ON;');
+    }
+}

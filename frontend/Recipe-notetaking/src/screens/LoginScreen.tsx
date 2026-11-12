@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text, Platform } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
-
+import ClearDataBaseButton from '../components/ClearDataBaseButton/ClearDataBaseButton';
 import { useRouter } from 'expo-router';
 
 const LoginSreen = () => {
@@ -10,14 +10,14 @@ const LoginSreen = () => {
 
     const router = useRouter();
 
-    const handleFakeLogin = () => {
-        console.log(`using Fake login button`);
+    // const handleDBreset = () => {
+    // //     console.log(`using DB reset button`);
         
-        router.push({
-        pathname: '/goto_FolderListScreen', 
-        // params: { folderId, folderName },
-        });
-    };
+    //     router.push({
+    //     pathname: '/goto_FolderListScreen', 
+    //     // params: { folderId, folderName },
+    //     });
+    // };
 
     const handleRegister = async () => {
         console.log(`using Register button`); 
@@ -130,12 +130,13 @@ const LoginSreen = () => {
                 >
                     <Text style={styles.buttonText}>Register</Text>
                 </TouchableOpacity>
-                <TouchableOpacity 
-                    onPress={handleFakeLogin} 
+                {/* <TouchableOpacity 
+                    onPress={handleDBreset} 
                     style={styles.registerButton}
                 >
                     <Text style={styles.buttonText}>Fake Login</Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+                <ClearDataBaseButton />
                 </View>
             </SafeAreaView>
         </SafeAreaProvider>
