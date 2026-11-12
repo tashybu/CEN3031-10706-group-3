@@ -31,7 +31,7 @@ export default function FolderListScreen() {
     const [folderNames, setFolderNames] = useState<string[]>([]);
     console.log("FolderListScreen -> Folder names are: ", folderNames);
 
-c
+    const router = useRouter();
 
     const handle_allRecipesButton = async () => {
         // console.log(`using All Recipes button`);
