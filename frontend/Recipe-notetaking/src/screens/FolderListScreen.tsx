@@ -1,9 +1,11 @@
 
 import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
+
 import FolderObject from '../components/Folder/Folder';
 import LogoutButton from '@/components/LogoutButton/LogoutButton';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import NewRecipeButton from '../components/NewRecipeButton/NewRecipeButton';
 
 // export const generateCustomString = (length: number): string => {
 //   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
@@ -75,6 +77,7 @@ export default function FolderListScreen() {
                 >
                     <Text style={styles.buttonText}>All Recipes</Text>
                 </TouchableOpacity>
+                <NewRecipeButton/>
             </View> 
             <View style={styles.gridContainer}>
                 {folderNames.map((folder: any, index) => (

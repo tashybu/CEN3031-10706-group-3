@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { IngredientBox } from '../components/IngredientList/IngredientList';
 
-export default function RecipeScreen() {
+export default function ReadRecipeScreen() {
     const [ingredients, setIngredients] = useState([
         'first ingredient',
         'second ingredient',

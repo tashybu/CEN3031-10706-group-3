@@ -10,15 +10,6 @@ const LoginSreen = () => {
 
     const router = useRouter();
 
-    // const handleDBreset = () => {
-    // //     console.log(`using DB reset button`);
-        
-    //     router.push({
-    //     pathname: '/goto_FolderListScreen', 
-    //     // params: { folderId, folderName },
-    //     });
-    // };
-
     const handleRegister = async () => {
         console.log(`using Register button`); 
         if(!username || !password)
@@ -108,16 +99,6 @@ const LoginSreen = () => {
                     secureTextEntry={true}
                 />
                 <View style={styles.container}>
-                {/* <Button
-                    title="Login"
-                    onPress={handleLogin}
-                    color="#2196F3"
-                />
-                <Button
-                    title="Register"
-                    onPress={handleRegister}
-                    color="#ff3318"
-                /> */}
                 <TouchableOpacity 
                     onPress={handleLogin} 
                     style={styles.loginButton}
@@ -130,13 +111,7 @@ const LoginSreen = () => {
                 >
                     <Text style={styles.buttonText}>Register</Text>
                 </TouchableOpacity>
-                {/* <TouchableOpacity 
-                    onPress={handleDBreset} 
-                    style={styles.registerButton}
-                >
-                    <Text style={styles.buttonText}>Fake Login</Text>
-                </TouchableOpacity> */}
-                <ClearDataBaseButton />
+                    <ClearDataBaseButton />
                 </View>
             </SafeAreaView>
         </SafeAreaProvider>
@@ -165,8 +140,8 @@ const styles = StyleSheet.create({
     },
     loginButton: {
         backgroundColor: '#2196F3',
-        width: 200,          // Or a fixed width like 250
-        height: 50,           // Explicit height
+        width: 200,
+        height: 50,
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 8,      // Rounded corners
@@ -175,8 +150,8 @@ const styles = StyleSheet.create({
     },
     registerButton: {
         backgroundColor: '#ff3318',
-        width: 200,          // Or a fixed width like 250
-        height: 50,           // Explicit height
+        width: 200,
+        height: 50,
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 8,      // Rounded corners
@@ -185,7 +160,7 @@ const styles = StyleSheet.create({
     },
     buttonText: {
         color: '#ffffff',
-        fontSize: 18,         // Adjust text size freely
+        fontSize: 18,
         fontWeight: 'bold',
     },
 });
