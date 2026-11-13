@@ -17,7 +17,7 @@ export const useRecipe = ({ recipeObjectId, recipeName }: UseFolderParams) => {
         setIsOpen((prev) => !prev);
         console.log(`Expanding ${recipeObjectId}`);
         router.push({
-            pathname: '/goto_RecipeScreen', // Make sure this file exists in /app folder!
+            pathname: '/goto_ReadRecipeScreen', // Make sure this file exists in /app folder!
             //params: { folderId, folderName },
         });
     };
