@@ -3,7 +3,6 @@ import{ useState } from 'react';
 import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 
 export default function NewRecipeScreen() {
-    // State to hold values for each section
     const [recipeName, setRecipeName] = useState<string>('');
     const [ingredients, setIngredients] = useState<string[]>(['']);
     const [steps, setSteps] = useState<string[]>(['']);
@@ -42,7 +41,7 @@ export default function NewRecipeScreen() {
         <View style={styles.section}>
             <Text style={styles.sectionTitle}>Name</Text>
             <TextInput
-            style={styles.input}
+            style={styles.recipeNameInput}
             placeholder="e.g., Homemade Margherita Pizza"
             value={recipeName}
             onChangeText={setRecipeName}
@@ -57,7 +56,7 @@ export default function NewRecipeScreen() {
             <View key={index} style={styles.ingredientCard}>
                 {/* Index number on the left */}
                 <View style={styles.indexContainer}>
-                    <View style={styles.stepDot} />
+                    <View style={styles.ingredientDot} />
                 </View>
 
                 {/* Ingredient text input */}
@@ -127,14 +126,11 @@ const styles = StyleSheet.create({
     
     sectionTitle: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 8, },
 
-    input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12,
+    recipeNameInput: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12,
         backgroundColor: '#fff', fontSize: 16, color: '#000', height: 60, fontWeight: 'bold', },
 
-    textArea: { minHeight: 100, textAlignVertical: 'top', }, // textAlignVertical: 'top' ensures text starts at the top-left on Android }
+    textArea: { minHeight: 100, textAlignVertical: 'top', }, 
     
-    stepCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1,
-        borderColor: '#e0e0e0', borderRadius: 8, marginBottom: 10, overflow: 'hidden', },
-
     ingredientCard: {
         flexDirection: 'row',
         alignItems: 'center', 
@@ -145,6 +141,11 @@ const styles = StyleSheet.create({
         marginBottom: 10,
         overflow: 'hidden',
     },
+
+    stepCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1,
+        borderColor: '#e0e0e0', borderRadius: 8, marginBottom: 10, overflow: 'hidden', },
+
+
     indexContainer: {
         width: 40,
         backgroundColor: '#f0f0f0',
@@ -154,12 +155,9 @@ const styles = StyleSheet.create({
         borderRightWidth: 1,
         borderRightColor: '#e0e0e0',
     },
-    indexText: { fontWeight: 'bold', color: '#121212ff', fontSize: 20, },
 
-    stepDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#1b1b1bff', },
-    
-    stepInput: { flex: 1, padding: 6, fontSize: 16, color: '#000', minHeight: 50, },
-    
+    ingredientDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#1b1b1bff', },
+
     ingredientInput: {
         flex: 1,
         padding: 16,
@@ -169,6 +167,11 @@ const styles = StyleSheet.create({
         //minHeight: 50,
         textAlignVertical: 'center',
     },
+
+    indexText: { fontWeight: 'bold', color: '#121212ff', fontSize: 20, },
+
+    stepInput: { flex: 1, padding: 6, fontSize: 16, color: '#000', minHeight: 50, },
+    
     addButton: {
         backgroundColor: '#fff',
         borderWidth: 2,
