@@ -120,16 +120,38 @@ export default function NewRecipeScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { padding: 16, backgroundColor: '#f5f5f5', flexGrow: 1, },
+    container: {
+        padding: 16,
+        backgroundColor: '#f5f5f5',
+        flexGrow: 1,
+    },
     
-    section: { marginBottom: 20, },
+    section: {
+        marginBottom: 20,
+    },
     
-    sectionTitle: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 8, },
+    sectionTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#333',
+        marginBottom: 8,
+    },
 
-    recipeNameInput: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12,
-        backgroundColor: '#fff', fontSize: 16, color: '#000', height: 60, fontWeight: 'bold', },
+    recipeNameInput: {
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 8,
+        padding: 12,
+        backgroundColor: '#fff',
+        fontSize: 16, color: '#000',
+        height: 60,
+        fontWeight: 'bold',
+     },
 
-    textArea: { minHeight: 100, textAlignVertical: 'top', }, 
+    textArea: {
+        minHeight: 100,
+        textAlignVertical: 'top',
+    },
     
     ingredientCard: {
         flexDirection: 'row',
@@ -142,21 +164,12 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
 
-    stepCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1,
-        borderColor: '#e0e0e0', borderRadius: 8, marginBottom: 10, overflow: 'hidden', },
-
-
-    indexContainer: {
-        width: 40,
-        backgroundColor: '#f0f0f0',
-        alignItems: 'center',   // centers horizontally
-        justifyContent: 'center', // centers vertically
-        alignSelf: 'stretch',
-        borderRightWidth: 1,
-        borderRightColor: '#e0e0e0',
+    ingredientDot: { 
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: '#1b1b1bff', 
     },
-
-    ingredientDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#1b1b1bff', },
 
     ingredientInput: {
         flex: 1,
@@ -168,9 +181,40 @@ const styles = StyleSheet.create({
         textAlignVertical: 'center',
     },
 
-    indexText: { fontWeight: 'bold', color: '#121212ff', fontSize: 20, },
+    stepCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderColor: '#e0e0e0',
+        borderRadius: 8,
+        marginBottom: 10,
+        overflow: 'hidden',
+    },
 
-    stepInput: { flex: 1, padding: 6, fontSize: 16, color: '#000', minHeight: 50, },
+    indexContainer: {
+        width: 40,
+        backgroundColor: '#f0f0f0',
+        alignItems: 'center',   // centers horizontally
+        justifyContent: 'center', // centers vertically
+        alignSelf: 'stretch',
+        borderRightWidth: 1,
+        borderRightColor: '#e0e0e0',
+    },
+
+    indexText: {
+        fontWeight: 'bold',
+        color: '#121212ff',
+        fontSize: 20,
+    },
+
+    stepInput: {
+        flex: 1,
+        padding: 6,
+        fontSize: 16,
+        color: '#000',
+        minHeight: 50,
+    },
     
     addButton: {
         backgroundColor: '#fff',
@@ -184,10 +228,23 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
         width: '50%',
     },
-    addButtonText: { color: '#007AFF', fontWeight: 'bold', fontSize: 15, },
+    addButtonText: {
+        color: '#007AFF',
+        fontWeight: 'bold',
+        fontSize: 15,
+    },
 
-    deleteButton: { paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center', alignItems: 'center', },
+    deleteButton: {
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
     
-    deleteButtonText: { fontSize: 18, color: '#b34545ff', fontWeight: 'bold', }, // #aaa    
+    deleteButtonText: {
+        fontSize: 18,
+        color: '#b34545ff', // #aaa    
+        fontWeight: 'bold',
+    }, 
     
 } as const);
