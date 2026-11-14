@@ -2,7 +2,7 @@
 import{ useState } from 'react';
 import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 
-export default function VerticalWritableSections() {
+export default function NewRecipeScreen() {
     // State to hold values for each section
     const [recipeName, setRecipeName] = useState<string>('');
     const [ingredients, setIngredients] = useState<string[]>(['']);
