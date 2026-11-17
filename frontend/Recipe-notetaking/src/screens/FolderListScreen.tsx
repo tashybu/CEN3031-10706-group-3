@@ -7,23 +7,9 @@ import FolderObject from '../components/Folder/Folder';
 import LogoutButton from '@/components/LogoutButton/LogoutButton';
 import NewRecipeButton from '../components/NewRecipeButton/NewRecipeButton';
 
-// export const generateCustomString = (length: number): string => {
-//   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-//   let result = '';
-  
-//   for (let i = 0; i < length; i++) {
-//     const randomIndex = Math.floor(Math.random() * chars.length);
-//     result += chars[randomIndex];
-//   }
-  
-//   return result;
-// };
 
 export default function FolderListScreen() {
     
-    //const numberOfFolders = 12; //this number should be coming from a global variable totalFoldersCreated or something like that.
-    //const foldersArray = Array(numberOfFolders).fill(null); // use this to show in view how it should look like
-
     const { userId, username } = useLocalSearchParams<{ 
         userId: string;
         username: string;  
@@ -31,14 +17,14 @@ export default function FolderListScreen() {
 
     const parsedUserId = userId ? Number.parseInt(userId, 10) : null;
     const [folderNames, setFolderNames] = useState<string[]>([]);
-    console.log("FolderListScreen -> Folder names are: ", folderNames);
+    //console.log("FolderListScreen -> Folder names are: ", folderNames);
 
     const router = useRouter();
 
     useEffect(() => {
         async function loadUserFolders() {
             try {
-                const response = await fetch(`http://localhost:3000/userFolders?user_id=${parsedUserId}`, {
+                const response = await fetch(`http://localhost:3000/api/folder/getUserFolders?user_id=${parsedUserId}`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json',
@@ -52,9 +38,10 @@ export default function FolderListScreen() {
                 console.error("Failed to fetch folders:", error);
             }
         }
-        loadUserFolders().catch((error) => {
-            console.error("Unhandled error in loadUserFolders:", error);
-        });
+        
+        if (parsedUserId && !isNaN(parsedUserId)) {
+                loadUserFolders();
+            }
     }, [parsedUserId]);
 
     const handle_allRecipesButton = async () => {

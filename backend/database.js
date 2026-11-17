@@ -70,51 +70,84 @@ const searchParams = {
 }
 */
 
-const getIngredientsQuery = db.prepare(`
-    SELECT ingredient_id, ingredient_amount, ingredient_unit
-    FROM recipe_ingredients
-    WHERE recipe_id = ?
-`);
+// const getIngredientsQuery = db.prepare(`
+//     SELECT ingredient_id, ingredient_amount, ingredient_unit
+//     FROM recipe_ingredients
+//     WHERE recipe_id = ?
+// `);
+// async function getRecipeIngredients(recipe_id) {
+//     const ingredients = getIngredientsQuery.all(recipe_id);
+//     return ingredients;
+// }
 
-const getLabelsQuery = db.prepare(`
-    SELECT label_id, label_content
-    FROM recipe_labels
-    WHERE recipe_id = ?
-`);
+// const getLabelsQuery = db.prepare(`
+//     SELECT label_id, label_content
+//     FROM recipe_labels
+//     WHERE recipe_id = ?
+// `);
+// async function getRecipeLabels(recipe_id) {
+//     const labels = getLabelsQuery.all(recipe_id);
+//     return labels;
+// }
 
-// const getRecipeNameQuery = db.prepare(`
+
+// const getRecipeQuery = db.prepare(`
 //     SELECT *
 //     FROM recipes
-
+//     WHERE recipe_id = ?
 // `);
+// async function getRecipe(recipe_id) {
+//     const ingredients = getRecipeIngredients(recipe_id);
+//     const labels = getRecipeLabels(recipe_id);
+//     const recipe = getRecipeQuery.all(recipe_id);
 
-const getRecipeQuery = db.prepare(`
-    SELECT *
-    FROM recipes
-    WHERE recipe_id = ?
-`);
+//     return { ingredients, labels, recipe };
+// }
+
 
 const findUserQuery = db.prepare(`
     SELECT *
     FROM users
     WHERE username = ?
 `);
+export async function findUser(username) {
+    return findUserQuery.get(username);
+}
+
 
 const addUserQuery = db.prepare(`
     INSERT INTO users (username, password)
     VALUES (?, ?)
 `);
+export async function addUser(username, hashedPassword) {
+    const info = addUserQuery.run(username, hashedPassword);
+    return info.lastInsertRowid;
+}
+
+
+
+
+
+
 
 const addFolderQuery = db.prepare(`
     INSERT INTO folders (name, user_id, parent_folder_id)
     VALUES (?, ?, ?)
 `);
+export function addFolder(name, userId, parentFolderId = null) {
+    return addFolderQuery.run(name, userId, parentFolderId).lastInsertRowid;
+}
+
 
 const getFolderQuery = db.prepare(`
     SELECT folder_id, name, parent_folder_id
     FROM folders
     WHERE user_id = ?
 `);
+export function getFolders(userId) {
+    return getFolderQuery.all(userId);
+}
+
 
 export async function search(searchParams) {
     /*
@@ -185,40 +218,30 @@ export async function search(searchParams) {
     return results;
 }
 
-async function getRecipeIngredients(recipe_id) {
-    const ingredients = getIngredientsQuery.all(recipe_id);
-    return ingredients;
+
+
+
+const getUserFoldersQuery = db.prepare(`
+    SELECT name, folder_id FROM folders WHERE user_id = ?
+`)
+export function getUserFolders(userId) {
+    return getUserFoldersQuery.all(userId);
 }
 
-async function getRecipeLabels(recipe_id) {
-    const labels = getLabelsQuery.all(recipe_id);
-    return labels;
+const getUserAllRecipesquery = db.prepare(`
+    SELECT name, recipe_id FROM recipes WHERE user_id = ?
+`)
+export function getUserAllRecipes(userId) {
+    return getUserAllRecipesquery.all(userId);
 }
 
-async function getRecipe(recipe_id) {
-    const ingredients = getRecipeIngredients(recipe_id);
-    const labels = getRecipeLabels(recipe_id);
-    const recipe = getRecipeQuery.all(recipe_id);
-
-    return { ingredients, labels, recipe };
+const getFolderRecipesquery = db.prepare(`
+    SELECT name, recipe_id FROM recipes WHERE folder_id = ?
+`)
+export function getFolderRecipes(folderId) {
+    return getFolderRecipesquery.all(folderId);
 }
 
-export async function addUser(username, hashedPassword) {
-    const info = addUserQuery.run(username, hashedPassword);
-    return info.lastInsertRowid;
-}
-
-export async function findUser(username) {
-    return findUserQuery.get(username);
-}
-
-export function addFolder(name, userId, parentFolderId = null) {
-    return addFolderQuery.run(name, userId, parentFolderId).lastInsertRowid;
-}
-
-export function getFolders(userId) {
-    return getFolderQuery.all(userId);
-}
 
 export async function init() {
     const count = db.prepare('SELECT COUNT(*) AS total FROM recipes').get();
@@ -264,28 +287,6 @@ export async function init() {
         insert.run(4, 1, 3,'Pasta Salad', 2);
     }
 }
-
-/////////////////////////////////////////////////
-export function getUserFolders(userId) {
-    return getUserFoldersQuery.all(userId);
-}
-const getUserFoldersQuery = db.prepare(`
-    SELECT name, folder_id FROM folders WHERE user_id = ?
-`)
-
-export function getUserAllRecipes(userId) {
-    return getUserAllRecipesquery.all(userId);
-}
-const getUserAllRecipesquery = db.prepare(`
-    SELECT name, recipe_id FROM recipes WHERE user_id = ?
-`)
-
-export function getFolderRecipes(folderId) {
-    return getFolderRecipesquery.all(folderId);
-}
-const getFolderRecipesquery = db.prepare(`
-    SELECT name, recipe_id FROM recipes WHERE folder_id = ?
-`)
 
 export function clearDatabase() {
     // 1. Temporarily disable foreign key constraints to prevent order-of-deletion conflicts

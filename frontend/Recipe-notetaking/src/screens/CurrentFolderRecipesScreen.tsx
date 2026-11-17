@@ -14,15 +14,15 @@ export default function CurrentFolderRecipeListScreen() {
 
     const parsedfolderId = folderId ? Number.parseInt(folderId, 10) : null;
     const [folderRecipes, setfolderRecipes] = useState<string[]>([]);
-    console.log("CurrentFolderRecipesScreen -> folderId is: ", folderId);
-    console.log("CurrentFolderRecipesScreen -> recipe names are: ", folderRecipes);
+    //console.log("CurrentFolderRecipesScreen -> folderId is: ", folderId);
+    //console.log("CurrentFolderRecipesScreen -> recipe names are: ", folderRecipes);
 
     const router = useRouter();
     
     useEffect(() => {
         async function loadFolderRecipes() {
             try {
-                const response = await fetch(`http://localhost:3000/userFolderRecipes?folder_id=${parsedfolderId}`, { // LATER IT CAN BE userFolderRecipesAndSubfolders?
+                const response = await fetch(`http://localhost:3000/api/folder/getUserFolderRecipes?folder_id=${parsedfolderId}`, { // LATER IT CAN BE userFolderRecipesAndSubfolders?
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json',
@@ -30,6 +30,7 @@ export default function CurrentFolderRecipeListScreen() {
                 });
 
                 const data = await response.json();
+                //console.log("CurrenFolderRecipesScreen -> RAW DATA RECEIVED FROM BACKEND:", data);
                 setfolderRecipes(data);
             } 
             catch (error) {

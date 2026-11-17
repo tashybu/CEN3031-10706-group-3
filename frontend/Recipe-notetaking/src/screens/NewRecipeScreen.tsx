@@ -2,10 +2,17 @@
 import{ useState } from 'react';
 import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 
+
+type FocusedInputState = {
+    type: 'name' | 'ingredient' | 'step';
+    index?: number; // Optional because 'name' doesn't need an index
+} | null;
+
 export default function NewRecipeScreen() {
     const [recipeName, setRecipeName] = useState<string>('');
     const [ingredients, setIngredients] = useState<string[]>(['']);
     const [steps, setSteps] = useState<string[]>(['']);
+    const [focusedInput, setFocusedInput] = useState<FocusedInputState>(null);
 
     const handleIngredientChange = (text: string, index: number) => {
         const updatedIngredients = [...ingredients];
@@ -53,15 +60,21 @@ export default function NewRecipeScreen() {
             <Text style={styles.sectionTitle}>Ingredients</Text>
             
             {ingredients.map((ingredient, index) => (
-            <View key={index} style={styles.ingredientCard}>
+            <View key={index}
+                style={[styles.ingredientCard,
+                    focusedInput?.type === 'ingredient' && styles.activeCardBorder
+                ]}
+            >
                 {/* Index number on the left */}
                 <View style={styles.indexContainer}>
-                    <View style={styles.ingredientDot} />
+                    <View style={[styles.ingredientDot]} />
                 </View>
 
                 {/* Ingredient text input */}
                 <TextInput
                     style={styles.ingredientInput}
+                    onFocus={() => setFocusedInput({ type: 'ingredient', index })}
+                    onBlur={() => setFocusedInput(null)}
                     placeholder={`...`}
                     value={ingredient}
                     onChangeText={(text) => handleIngredientChange(text, index)}
@@ -86,7 +99,11 @@ export default function NewRecipeScreen() {
             <Text style={styles.sectionTitle}>Steps</Text>
             
             {steps.map((step, index) => (
-            <View key={index} style={styles.stepCard}>
+            <View key={index}
+                style={[styles.stepCard,
+                    focusedInput?.type === 'step' && focusedInput?.index === index && styles.activeCardBorder
+                ]}
+            >
                 {/* Index number on the left */}
                 <View style={styles.indexContainer}>
                     <Text style={styles.indexText}>{index + 1}</Text>
@@ -95,6 +112,8 @@ export default function NewRecipeScreen() {
                 {/* Step text input */}
                 <TextInput
                     style={styles.stepInput}
+                    onFocus={() => setFocusedInput({ type: 'step', index })}
+                    onBlur={() => setFocusedInput(null)}
                     placeholder={`Describe step ${index + 1}...`}
                     value={step}
                     onChangeText={(text) => handleStepChange(text, index)}
@@ -192,6 +211,11 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
 
+    activeCardBorder: {
+        borderColor: '#007AFF',
+        borderWidth: 2, 
+    },
+
     indexContainer: {
         width: 40,
         backgroundColor: '#f0f0f0',
@@ -228,6 +252,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
         width: '50%',
     },
+
     addButtonText: {
         color: '#007AFF',
         fontWeight: 'bold',

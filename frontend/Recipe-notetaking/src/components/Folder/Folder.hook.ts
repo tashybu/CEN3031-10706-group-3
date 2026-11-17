@@ -15,7 +15,7 @@ export const useFolder = ({ folderId, folderName }: UseFolderParams) => {
 
     const handleFolderPress = () => {
         setIsOpen((prev) => !prev);
-        console.log(`Expanding ${folderId}`);
+        //console.log(`Expanding ${folderId}`);
         router.push({
             pathname: '/goto_CurrentFolderRecipeListScreen', 
             params: { folderId, folderName },
