@@ -57,6 +57,15 @@ db.exec(`
         
         FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS shopping_list (
+        user_id INTEGER NOT NULL,
+        recipe_id INTEGER NOT NULL,
+
+        PRIMARY KEY (user_id, recipe_id),
+        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+        FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
+    );
 `);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -267,6 +276,7 @@ export function clearDatabase() {
     try {
         // 2. Run deletions inside a transaction for atomicity and performance
         const clearTransaction = db.transaction(() => {
+            db.exec('DELETE FROM shopping_list;');
             db.exec('DELETE FROM recipe_ingredients;');
             db.exec('DELETE FROM recipe_labels;');
             db.exec('DELETE FROM recipes;');
