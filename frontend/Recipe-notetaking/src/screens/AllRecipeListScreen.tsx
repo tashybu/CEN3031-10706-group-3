@@ -10,19 +10,21 @@ export default function AllRecipeListScreen() {
     const { userId } = useLocalSearchParams<{ 
         userId: string; 
     }>();
-    console.log("from AllRecipeListScreen.ts -> userId is: ", userId);
-    //const numberOfRecipes = 120; //this number should be coming from the current folder opened which stores recipes.
-    //const recipesArray = Array(numberOfRecipes).fill(null);
+    //console.log("from AllRecipeListScreen.ts -> userId is: ", userId);
 
     const parsedUserId = userId ? Number.parseInt(userId, 10) : null;
     const [recipeNames, setRecipeNames] = useState<string[]>([]);
 
-    console.log("from AllRecipeListScreen.ts -> data is: ", recipeNames, userId);
+    //console.log("from AllRecipeListScreen.ts -> data is: ", recipeNames);
+
+    const handleSearchResults = (results: any) => {
+        setRecipeNames(results);
+    };
     
     useEffect(() => {
         async function load_allUserRecipes() {
             try {
-                const response = await fetch(`http://localhost:3000/userAllRecipes?user_id=${parsedUserId}`, {
+                const response = await fetch(`http://localhost:3000/api/recipes/allUserRecipes?user_id=${parsedUserId}`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json',
@@ -45,7 +47,7 @@ export default function AllRecipeListScreen() {
     return  (
         <ScrollView style={styles.container}> 
             <Text style={styles.headerTitle}>All Recipes List</Text>
-            <SearchBar/>
+            <SearchBar onSearchComplete={handleSearchResults}/>
             <View style={styles.listContainer}>
                 {recipeNames.map((recipe: any, index)=> (
                 <View key={index} style={styles.listItem}>

@@ -8,7 +8,7 @@ export default function AdminClearButton() {
 
         setLoading(true);
         try {
-            const response = await fetch('http://localhost:3000/clearDatabase', {
+            const response = await fetch('http://localhost:3000/api/auth/clearDatabase', {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',

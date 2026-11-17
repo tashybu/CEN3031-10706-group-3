@@ -35,13 +35,13 @@ const LoginSreen = () => {
     }
 
     const handleLogin = async () => {
-        console.log(`using Login button`); 
+        //console.log(`using Login button`); 
         if(!username || !password) {
             Alert.alert('Error', 'Provide both user and password')
             console.log('Error', 'Provide both user and password')
         }
 
-        const response = await fetch('http://localhost:3000/login', {
+        const response = await fetch('http://localhost:3000/api/auth/login', {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
@@ -55,7 +55,6 @@ const LoginSreen = () => {
     
         const data = await response.json();
         const userId = data.user_id;
-        console.log(JSON.stringify(data, null, 2));
         
         if(response.ok)
         {

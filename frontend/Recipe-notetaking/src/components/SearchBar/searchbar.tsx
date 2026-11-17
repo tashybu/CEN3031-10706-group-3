@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View, TextInput, Text, Button } from 'react-native';
-import { recipeSearch } from './recipeSearch';
 
 type Recipe = {
     recipe_id: number;
@@ -8,25 +7,45 @@ type Recipe = {
     difficulty: number;
 };
 
-export default function SearchBar() {
+export default function SearchBar({ onSearchComplete }: { onSearchComplete?: (results: any[]) => void }) {
     const [search, setSearch] = useState('');
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [exclude, setExclude] = useState('');
     const [include, setInclude] = useState('');
 
     const updateSearch = async () => {
+    try {
         const params = new URLSearchParams({
             RecipeName: search
-        })
-        for (const ing of include.split(",").map((val) => val.trim()).filter(Boolean)) {
-            params.append("IncludedIng", ing);
+        });
+        
+        include.split(",").map(v => v.trim()).filter(Boolean).forEach(ing => params.append("IncludedIng", ing));
+        exclude.split(",").map(v => v.trim()).filter(Boolean).forEach(ing => params.append("ExcludedIng", ing));
+
+        const url = `http://localhost:3000/api/recipes/search?${params.toString()}`;
+
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+        });
+
+        // If the server returned an error status, read the text to see why
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`Server error (${response.status}):`, errorText);
+            return;
         }
-        for (const ing of exclude.split(",").map((val) => val.trim()).filter(Boolean)) {
-            params.append("ExcludedIng", ing);
+
+        const results = await response.json();
+        
+        if (onSearchComplete) {
+            onSearchComplete(results);
         }
-        const results = await recipeSearch(params.toString());
-        setRecipes(results);
+    } catch (error) {
+        // This catches network failures, CORS blocks, or bad JSON parsing
+        console.error("Network or parsing exception caught in updateSearch:", error);
     }
+}
 
     return (
         <View style={{ padding: 20 }}>
