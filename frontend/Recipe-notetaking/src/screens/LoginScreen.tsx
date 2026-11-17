@@ -18,7 +18,7 @@ const LoginSreen = () => {
             console.log('Error', 'Provide both user and password')
         }
 
-        const response = await fetch('http://localhost:3000/signup', {
+        const response = await fetch('http://localhost:3000/api/auth/signup', {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
