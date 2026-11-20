@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { View, TextInput, Text, Button } from 'react-native';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 type Recipe = {
     recipe_id: number;
@@ -23,10 +25,18 @@ export default function SearchBar({ onSearchComplete }: { onSearchComplete?: (re
         exclude.split(",").map(v => v.trim()).filter(Boolean).forEach(ing => params.append("ExcludedIng", ing));
 
         const url = `http://localhost:3000/api/recipes/search?${params.toString()}`;
+                
+        let token;
+        if(Platform.OS === 'web'){
+            token = localStorage.getItem('token');
+        }
+        else{
+            token = await SecureStore.getItemAsync('token');
+        }
 
         const response = await fetch(url, {
             method: 'GET',
-            headers: { 'Accept': 'application/json' },
+            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
         });
 
         // If the server returned an error status, read the text to see why

@@ -27,26 +27,24 @@ db.exec(`
         user_id INTEGER NOT NULL,
         name TEXT,
         difficulty INTEGER,
-        instructions TEXT,
+        steps TEXT,
+        source TEXT,
+        video TEXT,
+        image BLOB,
         isPrivate INTEGER,
 
         FOREIGN KEY (folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE,
         FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     );
 
-    CREATE TABLE IF NOT EXISTS ingredients (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        ingredient_name TEXT NOT NULL UNIQUE
-    );
-
     CREATE TABLE IF NOT EXISTS recipe_ingredients (
         recipe_id INTEGER,
-        ingredient_id INTEGER,
+        ingredient_name TEXT,
+        ingredient_id INTEGER PRIMARY KEY,
         ingredient_amount REAL,
         ingredient_unit TEXT,
+        optional INTEGER,
 
-        PRIMARY KEY (recipe_id, ingredient_id),
-        FOREIGN KEY (ingredient_id) REFERENCES ingredients(id),
         FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
     );
 
@@ -218,8 +216,36 @@ export async function search(searchParams) {
     return results;
 }
 
+const addRecipeQuery = db.prepare(`
+    INSERT INTO recipes (folder_id, user_id, name, difficulty, steps, source, video, image, isPrivate)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+`);
 
+const addIngredientsQuery = db.prepare(`
+    INSERT INTO recipe_ingredients (recipe_id, ingredient_name, ingredient_amount, ingredient_unit, optional)
+    VALUES (?, ?, ?, ?, ?)
+`);
 
+const addLabelsQuery = db.prepare(`
+    INSERT INTO recipe_labels (recipe_id, label_content)
+    VALUES (?, ?)
+`);
+
+export async function addRecipeDB(recipeParams)
+{
+    const info = await addRecipeQuery.run(recipeParams.folderId, recipeParams.userId, recipeParams.name, recipeParams.difficulty, recipeParams.steps, recipeParams.source, recipeParams.video, recipeParams.image, recipeParams.isPrivate)
+    const recipeID = info.lastInsertRowid;
+
+    for(const ing of recipeParams.ingredients){{
+        await addIngredientsQuery.run(recipeID, ing.name, ing.amount, ing.unit, ing.optional);
+    }}
+    
+    for(const lbl of recipeParams.labels){
+        await addLabelsQuery.run(recipeID, lbl)
+    }
+
+    return recipeID;
+}
 
 const getUserFoldersQuery = db.prepare(`
     SELECT name, folder_id FROM folders WHERE user_id = ?
@@ -269,18 +295,6 @@ export async function init() {
             VALUES (?, ?, ?, ?, ?)
         `);
 
-        const addIng = db.prepare(`
-            INSERT INTO ingredients (id, ingredient_name) VALUES (?, ?)
-        `);
-
-        addIng.run(1, 'chicken');
-        addIng.run(2, 'alfredo');
-        addIng.run(4, 'soup');
-        addIng.run(5, 'beef');
-        addIng.run(6, 'taco shell');
-        addIng.run(7, 'pasta');
-        addIng.run(8, 'lettuce');
-
         insert.run(1, 1, 3,'Chicken Alfredo', 2);
         insert.run(2, 1, 3,'Chicken Soup', 1);
         insert.run(3, 1, 3,'Beef Tacos', 3);
@@ -299,7 +313,6 @@ export function clearDatabase() {
             db.exec('DELETE FROM recipe_labels;');
             db.exec('DELETE FROM recipes;');
             db.exec('DELETE FROM folders;');
-            db.exec('DELETE FROM ingredients;');
             db.exec('DELETE FROM users;');
 
             // 3. Reset auto-increment counters for tables that use sequences
