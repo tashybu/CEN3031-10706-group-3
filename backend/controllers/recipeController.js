@@ -1,4 +1,6 @@
-import { search, getUserAllRecipes } from '../models/User.js';
+import { search, getUserAllRecipes } from '../database.js';
+import { addRecipeDB } from '../database.js';
+
 
 
 export const searchRecipes = async (req, res) => {
@@ -35,3 +37,21 @@ export const getUser_AllRecipes = async (req, res) => {
         return res.status(500).json({ error: "Internal server error" });
     }
 };
+
+
+export const addRecipe = async (req, res) => {
+    const recipeParams = {
+        folderId: 1,
+        userId: req.user.id,
+        name: req.body.name || '',
+        source: req.body.source || '',
+        video: req.body.video || '',
+        image: req.body.image || '',
+        ingredients: Array.isArray(req.body.ingredients) ? req.body.ingredients : [req.body.ingredients].filter(Boolean),
+        steps: JSON.stringify(req.body.steps),
+        labels: [],
+        isPrivate: 0
+    }
+
+    addRecipeDB(recipeParams);
+}

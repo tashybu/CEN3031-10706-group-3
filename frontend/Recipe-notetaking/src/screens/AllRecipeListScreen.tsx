@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useLocalSearchParams} from 'expo-router';
 import SearchBar from '../components/SearchBar/searchbar';
 import RecipeObject from '../components/RecipeObject/RecipeObject';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 export default function AllRecipeListScreen() {
 
@@ -24,10 +26,18 @@ export default function AllRecipeListScreen() {
     useEffect(() => {
         async function load_allUserRecipes() {
             try {
+                let token;
+                if(Platform.OS === 'web'){
+                    token = localStorage.getItem('token');
+                }
+                else{
+                    token = await SecureStore.getItemAsync('token');
+                }
+
                 const response = await fetch(`http://localhost:3000/api/recipes/allUserRecipes?user_id=${parsedUserId}`, {
                     method: 'GET',
                     headers: {
-                        'Accept': 'application/json',
+                        'Accept': 'application/json', 'Authorization': `Bearer ${token}`
                     },
                 });
 

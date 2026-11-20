@@ -1,3 +1,4 @@
+/*
 import Database from 'better-sqlite3';
 import bcrypt from 'bcryptjs';
 
@@ -293,3 +294,4 @@ export function clearDatabase() {
         db.exec('PRAGMA foreign_keys = ON;');
     }
 }
+*/

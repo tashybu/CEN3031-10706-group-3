@@ -3,6 +3,7 @@ import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text, Pla
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import ClearDataBaseButton from '../components/ClearDataBaseButton/ClearDataBaseButton';
 import { useRouter } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 
 const LoginSreen = () => {
     const [username, onChangeUser] = useState('');
@@ -54,6 +55,12 @@ const LoginSreen = () => {
         });
     
         const data = await response.json();
+        if(Platform.OS === 'web'){
+            const token = localStorage.setItem('token', data.token);
+        }
+        else{
+            const token =  SecureStore.setItemAsync('token', data.token);
+        }
         const userId = data.user_id;
         
         if(response.ok)
