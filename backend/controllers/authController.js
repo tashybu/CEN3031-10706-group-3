@@ -1,6 +1,25 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { findUser, addUser, clearDatabase } from '../models/User.js'; 
+import { findUser, addUser, clearDatabase } from '../database.js'; 
+import 'dotenv/config';
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+    throw new Error("FATAL ERROR: JWT_SECRET is not defined.");
+}  
+
+export const authenticate = (req, res, next) => {
+	const header = req.headers.authorization;
+	const token = header && header.split(' ')[1];
+	if (!token) return res.sendStatus(401);
+
+	jwt.verify(token, JWT_SECRET, (err, payload) => {
+        if (err) return res.sendStatus(403);
+		req.user = payload;
+		next();
+	});
+}
 
 export const signup = async (req, res) => {
     try {
@@ -48,7 +67,7 @@ export const login = async (req, res) => {
                 username: username
             };
             
-            const accessToken = jwt.sign(userPayload, process.env.JWT_SECRET, { expiresIn: '24h' });
+            const accessToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });
 
             return res.json({ 
                 token: accessToken,

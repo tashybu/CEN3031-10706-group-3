@@ -1,21 +1,12 @@
 import express from 'express';
-import { init } from './models/User.js';
+import { init } from './database.js';
 import cors from 'cors';
 import authRouter from './routes/authRoutes.js';
 import folderRouter from './routes/folderRoutes.js';
 import recipeRouter from './routes/recipeRoutes.js';
 
-import 'dotenv/config';
-
 const app = express();
-const PORT = 3000;
-
-const JWT_SECRET = process.env.JWT_SECRET;
-// console.log("JWT_SECRET is:", JWT_SECRET); // Should print your secret
-
-if (!JWT_SECRET) {
-    throw new Error("FATAL ERROR: JWT_SECRET is not defined.");
-}                                                                                                                               
+const PORT = 3000;                                                                                                                             
 
 app.use(cors());
 app.use(express.json());
