@@ -17,26 +17,16 @@ export default function NewRecipeScreen() {
     const [recipeName, setRecipeName] = useState<string>('');
     const [recipeSource, setRecipeSource] = useState<string>('');
     const [recipeLink, setRecipeLink] = useState<string>('');
-    const [recipeSource, setRecipeSource] = useState<string>('');
-    const [recipeLink, setRecipeLink] = useState<string>('');
     const [ingredients, setIngredients] = useState<string[]>(['']);
-    const [isOptional, setOptional] = useState<boolean[]>([false]);
     const [isOptional, setOptional] = useState<boolean[]>([false]);
     const [steps, setSteps] = useState<string[]>(['']);
     const [focusedInput, setFocusedInput] = useState<FocusedInputState>(null);
-    const [recipeImage, setRecipeImage] = useState<string | null>(null);
     const [recipeImage, setRecipeImage] = useState<string | null>(null);
 
     const handleIngredientChange = (text: string, index: number) => {
         const updatedIngredients = [...ingredients];
         updatedIngredients[index] = text;
         setIngredients(updatedIngredients);
-    };
-
-    const handleOptionalChange = (val: boolean, index: number) => {
-        const updatedOptionals = [...isOptional];
-        updatedOptionals[index] = val;
-        setOptional(updatedOptionals);
     };
 
     const handleOptionalChange = (val: boolean, index: number) => {
@@ -365,7 +355,7 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
      },
 
-     recipeSourceInput: {
+    recipeSourceInput: {
         borderWidth: 1,
         borderColor: '#ccc',
         borderRadius: 8,
@@ -373,17 +363,8 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         fontSize: 16, color: '#000',
         height: 60,
-     },
+    },
 
-     recipeSourceInput: {
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 8,
-        padding: 12,
-        backgroundColor: '#fff',
-        fontSize: 16, color: '#000',
-        height: 60,
-     },
 
     textArea: {
         minHeight: 100,
@@ -416,10 +397,6 @@ const styles = StyleSheet.create({
         //paddingVertical: 14,
         //minHeight: 50,
         textAlignVertical: 'center',
-    },
-
-    checkbox: {
-        margin: 8,
     },
 
     checkbox: {
@@ -504,25 +481,6 @@ const styles = StyleSheet.create({
         fontSize: 15,
     },
 
-    finalizeRecipeButton: {
-        backgroundColor: '#007AFF',
-        borderWidth: 2,
-        borderColor: '#fff',
-        borderRadius: 8,
-        paddingVertical: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 4,
-        alignSelf: 'center',
-        width: '50%',
-    },
-
-    finalizeRecipeButtonText: {
-        color: '#fff',
-        fontWeight: 'bold',
-        fontSize: 15,
-    },
-
     deleteButton: {
         paddingHorizontal: 14,
         paddingVertical: 10,
@@ -546,17 +504,4 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    }, 
-
-    image: {
-        width: 200,
-        height: 200,
-    },
-
-    imageContainer: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    
 } as const);
