@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { findUser, addUser, clearDatabase } from '../database.js'; 
+import { findUser, addUser, clearDatabase } from '../models/database.js'; 
 import 'dotenv/config';
 
 const JWT_SECRET = process.env.JWT_SECRET;

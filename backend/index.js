@@ -1,7 +1,7 @@
 import express from 'express';
-import { init } from './database.js';
+import { init } from './models/database.js';
 import cors from 'cors';
-import authRouter from './routes/authRoutes.js';
+import authRouter from './routes/authRoutes.js';6
 import folderRouter from './routes/folderRoutes.js';
 import recipeRouter from './routes/recipeRoutes.js';
 
@@ -23,7 +23,7 @@ app.use('/api/folder', folderRouter);
 app.use('/api/recipes', recipeRouter);
 
 app.listen(PORT, () => {
-	console.log(`Server running at http://localhost:${PORT}`); //
+	console.log(`Server running at http://localhost:${PORT}`);
 });
 
 
