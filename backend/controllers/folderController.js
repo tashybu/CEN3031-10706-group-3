@@ -1,4 +1,4 @@
-import { addFolder, getUserFolders, getFolderRecipes } from '../database.js';
+import { addFolder, getUserFolders, getFolderRecipes } from '../models/database.js';
 
 
 export const addNew_Folder = async (req, res) => {

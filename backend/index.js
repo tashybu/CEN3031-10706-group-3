@@ -1,5 +1,5 @@
 import express from 'express';
-import { init } from './database.js';
+import { init } from './models/database.js';
 import cors from 'cors';
 import authRouter from './routes/authRoutes.js';
 import folderRouter from './routes/folderRoutes.js';
