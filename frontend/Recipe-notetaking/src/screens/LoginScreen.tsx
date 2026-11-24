@@ -65,15 +65,6 @@ const LoginSreen = () => {
         
         if(response.ok)
         {
-            // if (Platform.OS === 'web') {
-            //     // Runs if opened in a browser (Firefox, Chrome, etc.)
-            //     //window.alert('Login now');
-            //     alert('Login now');
-            // } else {
-            //     // Runs if opened on iOS or Android app
-            //     Alert.alert('Login now');
-            // }
-            //console.log('auth token', data.token);
             router.push({
             pathname: '/goto_FolderListScreen', 
             params: { username, userId},
@@ -135,7 +126,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         padding: 10,
         fontSize: 18,
-        borderRadius: 8, 
+        borderRadius: 8,
         alignSelf: 'center',
         backgroundColor: '#ffffffff'
     },
@@ -160,8 +151,8 @@ const styles = StyleSheet.create({
         height: 50,
         justifyContent: 'center',
         alignItems: 'center',
-        borderRadius: 8,      // Rounded corners
-        alignSelf: 'center',  // Centers the button
+        borderRadius: 8,
+        alignSelf: 'center',
         marginTop: 16,
     },
     buttonText: {

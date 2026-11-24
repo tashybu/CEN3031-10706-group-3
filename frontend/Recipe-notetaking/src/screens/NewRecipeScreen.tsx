@@ -10,7 +10,7 @@ import * as Sharing from 'expo-sharing';
 
 type FocusedInputState = {
     type: 'name' | 'ingredient' | 'step';
-    index?: number; // Optional because 'name' doesn't need an index
+    index?: number;
 } | null;
 
 export default function NewRecipeScreen() {
@@ -39,7 +39,6 @@ export default function NewRecipeScreen() {
         setIngredients([...ingredients, '']);
     };
 
-    // Update a specific step's text
     const handleStepChange = (text: string, index: number) => {
         const updatedSteps = [...steps];
         updatedSteps[index] = text;
