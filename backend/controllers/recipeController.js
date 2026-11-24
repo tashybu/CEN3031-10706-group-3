@@ -1,5 +1,5 @@
-import { search, getUserAllRecipes } from '../database.js';
-import { addRecipeDB } from '../database.js';
+import { search, getUserAllRecipes } from '../models/database.js';
+import { addRecipeDB } from '../models/database.js';
 
 
 
