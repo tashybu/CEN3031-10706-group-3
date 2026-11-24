@@ -4,6 +4,8 @@ import { Checkbox } from 'expo-checkbox';
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 
 
 type FocusedInputState = {
@@ -127,6 +129,20 @@ export default function NewRecipeScreen() {
 
     const removeRecipeImage = () => {
         setRecipeImage(null);
+    }
+
+    const recipeToPDF = async () => {
+        const html = `
+            <html>
+                <head>
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+                </head>
+            </html>
+        `;
+
+        const { uri } = await Print.printToFileAsync({ html }) ?? {};
+        if(!uri){ return; }
+        await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
     }
 
   return (
@@ -268,6 +284,11 @@ export default function NewRecipeScreen() {
         {/* Finalize recipe */}
         <TouchableOpacity style={styles.finalizeRecipeButton} onPress={finalizeRecipe}>
             <Text style={styles.finalizeRecipeButtonText}>Finalize Recipe</Text>
+        </TouchableOpacity>
+
+        {/* Save as PDF */}
+        <TouchableOpacity style={styles.addButton} onPress={recipeToPDF}>
+            <Text style={styles.addButtonText}>Save as PDF</Text>
         </TouchableOpacity>
     </ScrollView>
   );
