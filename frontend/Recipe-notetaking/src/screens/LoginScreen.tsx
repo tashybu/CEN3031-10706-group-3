@@ -38,48 +38,55 @@ const LoginSreen = () => {
     const handleLogin = async () => {
         //console.log(`using Login button`); 
         if(!username || !password) {
-            Alert.alert('Error', 'Provide both user and password')
-            console.log('Error', 'Provide both user and password')
+            Alert.alert('Error', 'Provide both user and password');
+            console.log('Error', 'Provide both user and password');
+            return;
+        }
+        try {
+            const response = await fetch('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password,
+                }),
+            });
+        
+            const data = await response.json();
+
+            if (!response.ok) {
+                //Alert.alert('failed login maybe due to Invalid credentials');
+                console.log('failed login maybe due to Invalid credentials');
+                return;
+            }
+
+            if(Platform.OS === 'web'){
+                localStorage.setItem('token', data.token);
+            }
+            else{
+                await SecureStore.setItemAsync('token', data.token);
+            }
+
+            router.replace('/goto_FolderListScreen');
+
+        } catch (error) {
+            console.error('Login error:', error);
+            Alert.alert('Error', 'Could not connect to server');
         }
 
-        const response = await fetch('http://localhost:3000/api/auth/login', {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                username: username,
-                password: password,
-            }),
-        });
-    
-        const data = await response.json();
-        if(Platform.OS === 'web'){
-            const token = localStorage.setItem('token', data.token);
-        }
-        else{
-            const token =  SecureStore.setItemAsync('token', data.token);
-        }
-        const userId = data.user_id;
+        // const userId = data.user_id;
         
-        if(response.ok)
-        {
-            // if (Platform.OS === 'web') {
-            //     // Runs if opened in a browser (Firefox, Chrome, etc.)
-            //     //window.alert('Login now');
-            //     alert('Login now');
-            // } else {
-            //     // Runs if opened on iOS or Android app
-            //     Alert.alert('Login now');
-            // }
-            //console.log('auth token', data.token);
-            router.push({
-            pathname: '/goto_FolderListScreen', 
-            params: { username, userId},
-            });
-        }
-        else {Alert.alert('failed login', data.message); console.log('failed login');}
+        // if(response.ok)
+        // {
+        //     router.push({
+        //     pathname: '/goto_FolderListScreen', 
+        //     params: { username, userId},
+        //     });
+        // }
+        // else {Alert.alert('failed login', data.message); console.log('failed login');}
 
     }
 

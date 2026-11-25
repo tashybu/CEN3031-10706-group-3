@@ -20,8 +20,8 @@ export const addNew_Folder = async (req, res) => {
 
 export const getUser_Folders = async (req, res) => {
     try {
-        const userId = req.query.user_id;
-        //const userId = req.user.id;
+        //const userId = req.query.user_id;
+        const userId = req.user.id;
         const userFolders = await getUserFolders(userId);
         return res.json(userFolders);
     } 
