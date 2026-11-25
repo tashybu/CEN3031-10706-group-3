@@ -69,10 +69,8 @@ export const login = async (req, res) => {
             
             const accessToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });
 
-            return res.json({ 
-                token: accessToken,
-                user_id: result.user_id,
-            });
+            return res.json({ token: accessToken });
+            
         } else {
             // FIXED: Added .json() so the request doesn't hang
             return res.status(401).json({ error: "Invalid username or password" });
