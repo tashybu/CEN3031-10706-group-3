@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'expo-router';
 import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity, Alert, Image, Button } from 'react-native';
 import { Checkbox } from 'expo-checkbox';
 import { Platform } from 'react-native';
@@ -13,16 +15,6 @@ type FocusedInputState = {
     type: 'name' | 'ingredient' | 'step';
     index?: number;
 } | null;
-
-type Difficulty = 1 | 2 | 3 | 4 | 5;
-
-const DIFFICULTIES: { level: Difficulty; label: string }[] = [
-  { level: 1, label: 'Very Easy' },
-  { level: 2, label: 'Easy' },
-  { level: 3, label: 'Medium' },
-  { level: 4, label: 'Hard' },
-  { level: 5, label: 'Very Hard' },
-];
 
  export default function NewRecipeScreen(
      { recipeId }: { recipeId?: string }
@@ -40,8 +32,6 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
 
     const [loading, setLoading] = useState(isEditing);
     const [error, setError] = useState('');
-
-    const [difficulty, setDifficulty] = useState<Difficulty>(3);
 
     useEffect(() => {
         if (!recipeId) return;
@@ -107,6 +97,7 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
     const addIngredient = () => {
         setIngredients([...ingredients, '']);
         setOptional([...isOptional, false]);
+        setOptional([...isOptional, false]);
     };
 
     const handleStepChange = (text: string, index: number) => {
@@ -126,6 +117,7 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
     const removeIngredient = (indexToRemove: number) => {
         setIngredients(ingredients.filter((_, index) => index !== indexToRemove));
         setOptional(isOptional.filter((_, index) => index !== indexToRemove));
+        setOptional(isOptional.filter((_, index) => index !== indexToRemove));
     };
 
     const finalizeRecipe = async () => {
@@ -138,6 +130,8 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
         for(let i = 0; i < ingredients.length; i++){
             ingredientPayload.push({
                 name: ingredients[i],
+                amount: null,
+                unit: null,
                 amount: null,
                 unit: null,
                 optional: isOptional[i] ? 1 : 0,
@@ -157,6 +151,9 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
         const url = isEditing
             ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
             : `http://localhost:3000/api/recipes/addRecipe`;
+        const url = isEditing
+            ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
+            : `http://localhost:3000/api/recipes/addRecipe`;
         
         let token;
         if(Platform.OS === 'web'){
@@ -167,6 +164,7 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
         }
         
         const response = await fetch(url, {
+           method: isEditing ? 'PUT' : 'POST',
            method: isEditing ? 'PUT' : 'POST',
            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
            body: JSON.stringify(payload),
@@ -183,7 +181,7 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
             }
         } else {
             Alert.alert('Failed', 'Recipe could not be saved');
-        }
+}
     }
 
     const pickRecipeImage = async () => {
@@ -198,8 +196,14 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
             aspect: [4, 3],
             quality: 0.5,
             base64: true,
+            quality: 0.5,
+            base64: true,
         })
 
+        if (!result.canceled && result.assets[0].base64) {
+            setRecipeImage(
+                `data:image/jpeg;base64,${result.assets[0].base64}`
+            );
         if (!result.canceled && result.assets[0].base64) {
             setRecipeImage(
                 `data:image/jpeg;base64,${result.assets[0].base64}`
@@ -224,6 +228,9 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
         if(!uri){ return; }
         await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
     }
+
+    if (loading) return <Text>Loading recipe...</Text>;
+    if (error) return <Text>{error}</Text>;
 
     if (loading) return <Text>Loading recipe...</Text>;
     if (error) return <Text>{error}</Text>;
@@ -433,6 +440,9 @@ const DIFFICULTIES: { level: Difficulty; label: string }[] = [
 
         {/* Finalize recipe */}
         <TouchableOpacity style={styles.finalizeRecipeButton} onPress={finalizeRecipe}>
+            <Text style={styles.finalizeRecipeButtonText}>
+                {isEditing ? 'Save Changes' : 'Finalize Recipe'}
+            </Text>
             <Text style={styles.finalizeRecipeButtonText}>
                 {isEditing ? 'Save Changes' : 'Finalize Recipe'}
             </Text>
