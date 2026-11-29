@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import bcrypt from 'bcryptjs';
 
+const LIBRARY_USER_ID = 5;
 const db = new Database('database.db', { verbose: console.log });
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
@@ -9,7 +10,9 @@ db.exec(`
     CREATE TABLE IF NOT EXISTS users (
         user_id INTEGER PRIMARY KEY,
         username TEXT UNIQUE,
-        password TEXT
+        password TEXT,
+        role TEXT NOT NULL DEFAULT 'member'
+            CHECK (role IN ('member', 'admin'))
     );
 
     CREATE TABLE IF NOT EXISTS folders (
@@ -114,11 +117,11 @@ export async function findUser(username) {
 
 
 const addUserQuery = db.prepare(`
-    INSERT INTO users (username, password)
-    VALUES (?, ?)
+    INSERT INTO users (username, password, role)
+    VALUES (?, ?, ?)
 `);
-export async function addUser(username, hashedPassword) {
-    const info = addUserQuery.run(username, hashedPassword);
+export async function addUser(username, hashedPassword, role = 'member') {
+    const info = addUserQuery.run(username, hashedPassword, role);
     return info.lastInsertRowid;
 }
 
@@ -146,6 +149,31 @@ export function getFolders(userId) {
     return getFolderQuery.all(userId);
 }
 
+export function getRecipe(recipeId, userId) {
+    const recipe = db.prepare(`
+        SELECT * FROM recipes
+        WHERE recipe_id = ?
+        AND (user_id = ? OR isPrivate = 0)
+    `).get(recipeId, userId);
+
+    if (!recipe) return null;
+
+    const ingredients = db.prepare(`
+        SELECT * FROM recipe_ingredients
+        WHERE recipe_id = ?
+    `).all(recipeId);
+
+    const labels = db.prepare(`
+        SELECT * FROM recipe_labels
+        WHERE recipe_id = ?
+    `).all(recipeId);
+
+    return {
+        ...recipe,
+        ingredients,
+        labels
+    };
+}
 
 export async function search(searchParams) {
     /*
@@ -178,21 +206,21 @@ export async function search(searchParams) {
         SELECT r.recipe_id, r.name, r.difficulty
         FROM recipes r
         WHERE r.name LIKE ?
-        AND r.difficulty > ?
-        AND r.difficulty < ?
+        AND (r.difficulty BETWEEN ? AND ?
+            OR r.difficulty IS NULL)
 
         AND NOT EXISTS(
         SELECT 1 FROM recipe_ingredients excl
         WHERE excl.recipe_id = r.recipe_id
-        AND excl.ingredient_name IN (${excl})
+        AND excl.ingredient_name LIKE ?
         )
 
         AND(
         SELECT COUNT(DISTINCT incl.ingredient_name)
         FROM recipe_ingredients incl
         WHERE incl.recipe_id = r.recipe_id
-        AND incl.ingredient_name IN (${incl})
-        ) = (${inclSize})
+        AND incl.ingredient_name LIKE ?
+        ) >= (${inclSize})
 
         AND(
         SELECT COUNT(DISTINCT label.label_content)
@@ -206,8 +234,8 @@ export async function search(searchParams) {
         `%${searchParams.RecipeName}%`,
         searchParams.Difficulty[0],
         searchParams.Difficulty[1],
-        ...searchParams.ExcludedIng,
-        ...searchParams.IncludedIng,
+        searchParams.ExcludedIng.length ? `%${searchParams.ExcludedIng[0].trim()}%` : null,
+        searchParams.IncludedIng.length ? `%${searchParams.IncludedIng[0].trim()}%` : null,
         ...searchParams.Labels
     ];
 
@@ -236,9 +264,14 @@ export async function addRecipeDB(recipeParams)
     const info = await addRecipeQuery.run(recipeParams.folderId, recipeParams.userId, recipeParams.name, recipeParams.difficulty, recipeParams.steps, recipeParams.source, recipeParams.video, recipeParams.image, recipeParams.isPrivate)
     const recipeID = info.lastInsertRowid;
 
+    console.log("Ingredient count:", recipeParams.ingredients.length);
+    console.log("Ingredients received:", recipeParams.ingredients);
+
     for(const ing of recipeParams.ingredients){{
         await addIngredientsQuery.run(recipeID, ing.name, ing.amount, ing.unit, ing.optional);
     }}
+
+    console.log("Ingredient insertion completed");
     
     for(const lbl of recipeParams.labels){
         await addLabelsQuery.run(recipeID, lbl)
@@ -246,6 +279,63 @@ export async function addRecipeDB(recipeParams)
 
     return recipeID;
 }
+
+export function deleteRecipeDB(recipeId, userId, role) {
+    const result = db.prepare(`
+        DELETE FROM recipes
+        WHERE recipe_id = ?
+        AND (user_id = ? OR ? = 'admin')
+    `).run(recipeId, userId, role);
+
+    return result.changes;
+}
+
+export function updateRecipeDB(recipeId, userId, recipeParams) {
+    const update = db.transaction(() => {
+        const result = db.prepare(`
+            UPDATE recipes
+            SET name = ?,
+                source = ?,
+                video = ?,
+                image = ?,
+                steps = ?
+            WHERE recipe_id = ?
+            AND user_id = ?
+        `).run(
+            recipeParams.name,
+            recipeParams.source,
+            recipeParams.video,
+            recipeParams.image,
+            recipeParams.steps,
+            recipeId,
+            userId
+        );
+
+        if (result.changes === 0) {
+            return 0;
+        }
+
+        db.prepare(`
+            DELETE FROM recipe_ingredients
+            WHERE recipe_id = ?
+        `).run(recipeId);
+
+        for (const ing of recipeParams.ingredients) {
+            addIngredientsQuery.run(
+                recipeId,
+                ing.name,
+                ing.amount,
+                ing.unit,
+                ing.optional
+            );
+        }
+
+        return result.changes;
+    });
+
+    return update();
+}
+
 
 const getUserFoldersQuery = db.prepare(`
     SELECT name, folder_id FROM folders WHERE user_id = ?
@@ -255,10 +345,18 @@ export function getUserFolders(userId) {
 }
 
 const getUserAllRecipesquery = db.prepare(`
-    SELECT name, recipe_id FROM recipes WHERE user_id = ?
-`)
+    SELECT name, recipe_id
+    FROM recipes
+    WHERE user_id = ?
+    OR user_id = ?
+    ORDER BY name
+`);
+
 export function getUserAllRecipes(userId) {
-    return getUserAllRecipesquery.all(userId);
+    return getUserAllRecipesquery.all(
+        userId,
+        LIBRARY_USER_ID
+    );
 }
 
 const getFolderRecipesquery = db.prepare(`
