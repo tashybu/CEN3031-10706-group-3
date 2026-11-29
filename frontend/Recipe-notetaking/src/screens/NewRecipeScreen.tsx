@@ -1,4 +1,5 @@
-import{ useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'expo-router';
 import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity, Alert, Image, Button } from 'react-native';
 import { Checkbox } from 'expo-checkbox';
 import { Platform } from 'react-native';
@@ -13,7 +14,11 @@ type FocusedInputState = {
     index?: number;
 } | null;
 
-export default function NewRecipeScreen() {
+ export default function NewRecipeScreen(
+     { recipeId }: { recipeId?: string }
+) {
+    const router = useRouter();
+    const isEditing = Boolean(recipeId);
     const [recipeName, setRecipeName] = useState<string>('');
     const [recipeSource, setRecipeSource] = useState<string>('');
     const [recipeLink, setRecipeLink] = useState<string>('');
@@ -22,6 +27,58 @@ export default function NewRecipeScreen() {
     const [steps, setSteps] = useState<string[]>(['']);
     const [focusedInput, setFocusedInput] = useState<FocusedInputState>(null);
     const [recipeImage, setRecipeImage] = useState<string | null>(null);
+
+    const [loading, setLoading] = useState(isEditing);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (!recipeId) return;
+
+        async function loadRecipe() {
+            const token = Platform.OS === 'web'
+                ? localStorage.getItem('token')
+                : await SecureStore.getItemAsync('token');
+
+            const response = await fetch(
+                `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Could not load recipe');
+            }
+
+            const recipe = await response.json();
+
+            if (!recipe.canEdit) {
+                throw new Error('You cannot edit this recipe');
+            }
+
+            setRecipeName(recipe.name);
+            setRecipeSource(recipe.source || '');
+            setRecipeLink(recipe.video || '');
+            setRecipeImage(recipe.image || null);
+
+            setIngredients(recipe.ingredients.map(
+                (ing: any) => ing.ingredient_name
+            ));
+
+            setOptional(recipe.ingredients.map(
+                (ing: any) => Boolean(ing.optional)
+            ));
+
+            setSteps(JSON.parse(recipe.steps || '[]'));
+        }
+
+        loadRecipe()
+            .catch(err => setError(err.message))
+            .finally(() => setLoading(false));
+
+    }, [recipeId]);
 
     const handleIngredientChange = (text: string, index: number) => {
         const updatedIngredients = [...ingredients];
@@ -37,6 +94,7 @@ export default function NewRecipeScreen() {
 
     const addIngredient = () => {
         setIngredients([...ingredients, '']);
+        setOptional([...isOptional, false]);
     };
 
     const handleStepChange = (text: string, index: number) => {
@@ -55,6 +113,7 @@ export default function NewRecipeScreen() {
     
     const removeIngredient = (indexToRemove: number) => {
         setIngredients(ingredients.filter((_, index) => index !== indexToRemove));
+        setOptional(isOptional.filter((_, index) => index !== indexToRemove));
     };
 
     const finalizeRecipe = async () => {
@@ -67,8 +126,8 @@ export default function NewRecipeScreen() {
         for(let i = 0; i < ingredients.length; i++){
             ingredientPayload.push({
                 name: ingredients[i],
-                amount: 0,
-                unit: 'x',
+                amount: null,
+                unit: null,
                 optional: isOptional[i] ? 1 : 0,
             })
         }
@@ -82,7 +141,9 @@ export default function NewRecipeScreen() {
             steps: steps
         }
 
-        const url = `http://localhost:3000/api/recipes/addRecipe`;
+        const url = isEditing
+            ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
+            : `http://localhost:3000/api/recipes/addRecipe`;
         
         let token;
         if(Platform.OS === 'web'){
@@ -93,19 +154,23 @@ export default function NewRecipeScreen() {
         }
         
         const response = await fetch(url, {
-           method: 'POST',
+           method: isEditing ? 'PUT' : 'POST',
            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
            body: JSON.stringify(payload),
         });
 
-        if(response.ok){
-            Alert.alert('Success', 'Recipe added')
-            console.log('Success', 'Recipe added')
-        }
-        else{
-            Alert.alert('Failed', 'Recipe not added')
-            console.log('Failed', 'Recipe not added')
-        }
+        if (response.ok) {
+            Alert.alert(
+                'Success',
+                isEditing ? 'Recipe updated' : 'Recipe added'
+            );
+
+            if (isEditing) {
+                router.back();
+            }
+        } else {
+            Alert.alert('Failed', 'Recipe could not be saved');
+}
     }
 
     const pickRecipeImage = async () => {
@@ -118,11 +183,14 @@ export default function NewRecipeScreen() {
         let result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
             aspect: [4, 3],
-            quality: 1,
+            quality: 0.5,
+            base64: true,
         })
 
-        if(!result.canceled) {
-            setRecipeImage(result.assets[0].uri);
+        if (!result.canceled && result.assets[0].base64) {
+            setRecipeImage(
+                `data:image/jpeg;base64,${result.assets[0].base64}`
+            );
         }
     }
 
@@ -143,6 +211,9 @@ export default function NewRecipeScreen() {
         if(!uri){ return; }
         await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
     }
+
+    if (loading) return <Text>Loading recipe...</Text>;
+    if (error) return <Text>{error}</Text>;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -314,7 +385,9 @@ export default function NewRecipeScreen() {
 
         {/* Finalize recipe */}
         <TouchableOpacity style={styles.finalizeRecipeButton} onPress={finalizeRecipe}>
-            <Text style={styles.finalizeRecipeButtonText}>Finalize Recipe</Text>
+            <Text style={styles.finalizeRecipeButtonText}>
+                {isEditing ? 'Save Changes' : 'Finalize Recipe'}
+            </Text>
         </TouchableOpacity>
 
         {/* Save as PDF */}
