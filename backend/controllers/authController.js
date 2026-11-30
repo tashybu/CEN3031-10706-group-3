@@ -1,11 +1,51 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { findUser, addUser, clearDatabase } from '../models/User.js'; 
+import { findUser, addUser, clearDatabase } from '../models/database.js'; 
+import 'dotenv/config';
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+    throw new Error("FATAL ERROR: JWT_SECRET is not defined.");
+}  
+
+export const authenticate = (req, res, next) => {
+	const header = req.headers.authorization;
+	const token = header && header.split(' ')[1];
+	if (!token) return res.sendStatus(401);
+
+	jwt.verify(token, JWT_SECRET, (err, payload) => {
+        if (err) return res.sendStatus(403);
+		req.user = payload;
+		next();
+	});
+}
+
+export const requireAdmin = (req, res, next) => {
+    if (req.user?.role !== 'admin') {
+        return res.sendStatus(403);
+    }
+
+    next();
+};
 
 export const signup = async (req, res) => {
     try {
         console.log(req.body);
-        const { username, password } = req.body;
+        const { username, password, adminCode } = req.body;
+
+        let role = 'member';
+
+        if (adminCode) {
+            if (!process.env.ADMIN_REGISTRATION_CODE ||
+                adminCode !== process.env.ADMIN_REGISTRATION_CODE) {
+                return res.status(403).json({
+                    error: 'Invalid administrator registration code'
+                });
+            }
+
+            role = 'admin';
+        }
 
         // 1. Check if user already exists
         const result = await findUser(username);
@@ -17,7 +57,7 @@ export const signup = async (req, res) => {
         const hash = await bcrypt.hash(password, 10);
 
         // 3. Save user to database
-        await addUser(username, hash);
+        await addUser(username, hash, role);
         console.log("User successfully registered!"); 
 
         return res.status(201).json({ message: "User registered successfully!" });    
@@ -45,15 +85,14 @@ export const login = async (req, res) => {
             
             const userPayload = {
                 id: result.user_id,
-                username: username
+                username: username,
+                role: result.role
             };
             
-            const accessToken = jwt.sign(userPayload, process.env.JWT_SECRET, { expiresIn: '24h' });
+            const accessToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });
 
-            return res.json({ 
-                token: accessToken,
-                user_id: result.user_id,
-            });
+            return res.json({ token: accessToken });
+            
         } else {
             // FIXED: Added .json() so the request doesn't hang
             return res.status(401).json({ error: "Invalid username or password" });

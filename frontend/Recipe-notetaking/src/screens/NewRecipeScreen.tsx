@@ -1,18 +1,84 @@
-
-import{ useState } from 'react';
-import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'expo-router';
+import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity, Alert, Image, Button } from 'react-native';
+import { Checkbox } from 'expo-checkbox';
+import { Platform } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as SecureStore from 'expo-secure-store';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 
 
 type FocusedInputState = {
     type: 'name' | 'ingredient' | 'step';
-    index?: number; // Optional because 'name' doesn't need an index
+    index?: number;
 } | null;
 
-export default function NewRecipeScreen() {
+ export default function NewRecipeScreen(
+     { recipeId }: { recipeId?: string }
+) {
+    const router = useRouter();
+    const isEditing = Boolean(recipeId);
     const [recipeName, setRecipeName] = useState<string>('');
+    const [recipeSource, setRecipeSource] = useState<string>('');
+    const [recipeLink, setRecipeLink] = useState<string>('');
     const [ingredients, setIngredients] = useState<string[]>(['']);
+    const [isOptional, setOptional] = useState<boolean[]>([false]);
     const [steps, setSteps] = useState<string[]>(['']);
     const [focusedInput, setFocusedInput] = useState<FocusedInputState>(null);
+    const [recipeImage, setRecipeImage] = useState<string | null>(null);
+
+    const [loading, setLoading] = useState(isEditing);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (!recipeId) return;
+
+        async function loadRecipe() {
+            const token = Platform.OS === 'web'
+                ? localStorage.getItem('token')
+                : await SecureStore.getItemAsync('token');
+
+            const response = await fetch(
+                `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Could not load recipe');
+            }
+
+            const recipe = await response.json();
+
+            if (!recipe.canEdit) {
+                throw new Error('You cannot edit this recipe');
+            }
+
+            setRecipeName(recipe.name);
+            setRecipeSource(recipe.source || '');
+            setRecipeLink(recipe.video || '');
+            setRecipeImage(recipe.image || null);
+
+            setIngredients(recipe.ingredients.map(
+                (ing: any) => ing.ingredient_name
+            ));
+
+            setOptional(recipe.ingredients.map(
+                (ing: any) => Boolean(ing.optional)
+            ));
+
+            setSteps(JSON.parse(recipe.steps || '[]'));
+        }
+
+        loadRecipe()
+            .catch(err => setError(err.message))
+            .finally(() => setLoading(false));
+
+    }, [recipeId]);
 
     const handleIngredientChange = (text: string, index: number) => {
         const updatedIngredients = [...ingredients];
@@ -20,11 +86,17 @@ export default function NewRecipeScreen() {
         setIngredients(updatedIngredients);
     };
 
-    const addIngredient = () => {
-        setIngredients([...ingredients, '']);
+    const handleOptionalChange = (val: boolean, index: number) => {
+        const updatedOptionals = [...isOptional];
+        updatedOptionals[index] = val;
+        setOptional(updatedOptionals);
     };
 
-    // Update a specific step's text
+    const addIngredient = () => {
+        setIngredients([...ingredients, '']);
+        setOptional([...isOptional, false]);
+    };
+
     const handleStepChange = (text: string, index: number) => {
         const updatedSteps = [...steps];
         updatedSteps[index] = text;
@@ -41,7 +113,107 @@ export default function NewRecipeScreen() {
     
     const removeIngredient = (indexToRemove: number) => {
         setIngredients(ingredients.filter((_, index) => index !== indexToRemove));
+        setOptional(isOptional.filter((_, index) => index !== indexToRemove));
     };
+
+    const finalizeRecipe = async () => {
+        if(!recipeName) {
+            Alert.alert('Error', 'Recipe name must be provided')
+            console.log('Error', 'Recipe name must be provided')
+        }
+
+        const ingredientPayload = []
+        for(let i = 0; i < ingredients.length; i++){
+            ingredientPayload.push({
+                name: ingredients[i],
+                amount: null,
+                unit: null,
+                optional: isOptional[i] ? 1 : 0,
+            })
+        }
+
+        const payload = {
+            name: recipeName,
+            source: recipeSource,
+            video: recipeLink,
+            image: recipeImage,
+            ingredients: ingredientPayload,
+            steps: steps
+        }
+
+        const url = isEditing
+            ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
+            : `http://localhost:3000/api/recipes/addRecipe`;
+        
+        let token;
+        if(Platform.OS === 'web'){
+            token = localStorage.getItem('token');
+        }
+        else{
+            token = await SecureStore.getItemAsync('token');
+        }
+        
+        const response = await fetch(url, {
+           method: isEditing ? 'PUT' : 'POST',
+           headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+           body: JSON.stringify(payload),
+        });
+
+        if (response.ok) {
+            Alert.alert(
+                'Success',
+                isEditing ? 'Recipe updated' : 'Recipe added'
+            );
+
+            if (isEditing) {
+                router.back();
+            }
+        } else {
+            Alert.alert('Failed', 'Recipe could not be saved');
+}
+    }
+
+    const pickRecipeImage = async () => {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if(!perm.granted) {
+            Alert.alert('Error', 'Image access permissions not granted')
+            console.log('Error', 'Image access permissions not granted')
+        }
+
+        let result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            aspect: [4, 3],
+            quality: 0.5,
+            base64: true,
+        })
+
+        if (!result.canceled && result.assets[0].base64) {
+            setRecipeImage(
+                `data:image/jpeg;base64,${result.assets[0].base64}`
+            );
+        }
+    }
+
+    const removeRecipeImage = () => {
+        setRecipeImage(null);
+    }
+
+    const recipeToPDF = async () => {
+        const html = `
+            <html>
+                <head>
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+                </head>
+            </html>
+        `;
+
+        const { uri } = await Print.printToFileAsync({ html }) ?? {};
+        if(!uri){ return; }
+        await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
+    }
+
+    if (loading) return <Text>Loading recipe...</Text>;
+    if (error) return <Text>{error}</Text>;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -52,6 +224,50 @@ export default function NewRecipeScreen() {
             placeholder="e.g., Homemade Margherita Pizza"
             value={recipeName}
             onChangeText={setRecipeName}
+            />
+        </View>
+
+        {/* Source of recipe */}
+        <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Source</Text>
+            <TextInput
+            style={styles.recipeSourceInput}
+            placeholder="Author name"
+            value={recipeSource}
+            onChangeText={setRecipeSource}
+            />
+        </View>
+
+        {/* Video of recipe */}
+        <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Video</Text>
+            <TextInput
+            style={styles.recipeSourceInput}
+            placeholder="Video link"
+            value={recipeLink}
+            onChangeText={setRecipeLink}
+            />
+        </View>
+
+        {/* Source of recipe */}
+        <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Source</Text>
+            <TextInput
+            style={styles.recipeSourceInput}
+            placeholder="Author name"
+            value={recipeSource}
+            onChangeText={setRecipeSource}
+            />
+        </View>
+
+        {/* Video of recipe */}
+        <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Video</Text>
+            <TextInput
+            style={styles.recipeSourceInput}
+            placeholder="Video link"
+            value={recipeLink}
+            onChangeText={setRecipeLink}
             />
         </View>
 
@@ -79,6 +295,26 @@ export default function NewRecipeScreen() {
                     value={ingredient}
                     onChangeText={(text) => handleIngredientChange(text, index)}
                 />
+
+                {/* Optional ingredient checkbox */}
+                <Text style={styles.addButtonText}>Optional</Text>
+                <Checkbox
+                    style={styles.checkbox}
+                    value={isOptional[index]}
+                    onValueChange={(val) => handleOptionalChange(val, index)}
+                    color={isOptional ? '#007AFF' : undefined}
+                />
+
+
+                {/* Optional ingredient checkbox */}
+                <Text style={styles.addButtonText}>Optional</Text>
+                <Checkbox
+                    style={styles.checkbox}
+                    value={isOptional[index]}
+                    onValueChange={(val) => handleOptionalChange(val, index)}
+                    color={isOptional ? '#007AFF' : undefined}
+                />
+
                 <TouchableOpacity 
                     style={styles.deleteButton} 
                     onPress={() => removeIngredient(index)}
@@ -134,6 +370,30 @@ export default function NewRecipeScreen() {
             </TouchableOpacity>
         </View>
 
+        {/* Recipe image picker */}
+        <View style={styles.imageContainer}>
+            <Button title="Select Recipe Image" onPress={pickRecipeImage} />
+            {recipeImage && <Image source={{ uri: recipeImage }} style={styles.image} />}
+
+            <TouchableOpacity 
+                style={styles.deleteButton} 
+                onPress={() => removeRecipeImage()}
+            >
+                <Text style={styles.deleteButtonText}>✕</Text>
+            </TouchableOpacity>
+        </View>
+
+        {/* Finalize recipe */}
+        <TouchableOpacity style={styles.finalizeRecipeButton} onPress={finalizeRecipe}>
+            <Text style={styles.finalizeRecipeButtonText}>
+                {isEditing ? 'Save Changes' : 'Finalize Recipe'}
+            </Text>
+        </TouchableOpacity>
+
+        {/* Save as PDF */}
+        <TouchableOpacity style={styles.addButton} onPress={recipeToPDF}>
+            <Text style={styles.addButtonText}>Save as PDF</Text>
+        </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -167,6 +427,17 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
      },
 
+    recipeSourceInput: {
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 8,
+        padding: 12,
+        backgroundColor: '#fff',
+        fontSize: 16, color: '#000',
+        height: 60,
+    },
+
+
     textArea: {
         minHeight: 100,
         textAlignVertical: 'top',
@@ -198,6 +469,10 @@ const styles = StyleSheet.create({
         //paddingVertical: 14,
         //minHeight: 50,
         textAlignVertical: 'center',
+    },
+
+    checkbox: {
+        margin: 8,
     },
 
     stepCard: {
@@ -259,6 +534,25 @@ const styles = StyleSheet.create({
         fontSize: 15,
     },
 
+    finalizeRecipeButton: {
+        backgroundColor: '#007AFF',
+        borderWidth: 2,
+        borderColor: '#fff',
+        borderRadius: 8,
+        paddingVertical: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 4,
+        alignSelf: 'center',
+        width: '50%',
+    },
+
+    finalizeRecipeButtonText: {
+        color: '#fff',
+        fontWeight: 'bold',
+        fontSize: 15,
+    },
+
     deleteButton: {
         paddingHorizontal: 14,
         paddingVertical: 10,
@@ -271,5 +565,15 @@ const styles = StyleSheet.create({
         color: '#b34545ff', // #aaa    
         fontWeight: 'bold',
     }, 
-    
+
+    image: {
+        width: 200,
+        height: 200,
+    },
+
+    imageContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 } as const);
