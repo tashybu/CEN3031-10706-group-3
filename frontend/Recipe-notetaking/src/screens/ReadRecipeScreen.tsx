@@ -1,16 +1,111 @@
 //import React from 'react';
-import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
-import { IngredientBox } from '../components/IngredientList/IngredientList';
+import React, { useState, useCallback } from 'react';
+import {
+    View, StyleSheet, TouchableOpacity, Text,
+    ScrollView, Image, Platform, Linking
+} from 'react-native';
+import { Alert } from 'react-native';
+import { useRouter, useFocusEffect  } from 'expo-router';
+
+import * as SecureStore from 'expo-secure-store';
+//import { IngredientBox } from '../components/IngredientList/IngredientList';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
-export default function ReadRecipeScreen() {
-    const [ingredients, setIngredients] = useState([
-        'first ingredient',
-        'second ingredient',
-        'third ingredient'
-    ]);
+export default function ReadRecipeScreen(
+    { recipeId }: { recipeId?: string }
+) {
+    const [recipe, setRecipe] = useState<any>(null);
+    const [error, setError] = useState('');
+    const router = useRouter();
+
+    useFocusEffect(useCallback(() => {
+        async function loadRecipe() {
+            const token = Platform.OS === 'web'
+                ? localStorage.getItem('token')
+                : await SecureStore.getItemAsync('token');
+
+            const res = await fetch(
+                `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            setRecipe(await res.json());
+        }
+
+        loadRecipe().catch(err => setError(err.message));
+    }, [recipeId]));
+
+    if (error) return <Text>{error}</Text>;
+    if (!recipe) return <Text>Loading recipe...</Text>;
+
+    const ingredients = recipe.ingredients.map(
+        (ing: any) => ing.ingredient_name
+    );
+
+    let steps: string[] = [];
+
+    try {
+        const parsed = JSON.parse(recipe.steps || '[]');
+        steps = Array.isArray(parsed) ? parsed : [];
+    } catch {
+        steps = recipe.steps ? [recipe.steps] : [];
+}
+
+const deleteRecipe = async () => {
+    try {
+        const token = Platform.OS === 'web'
+            ? localStorage.getItem('token')
+            : await SecureStore.getItemAsync('token');
+
+        const response = await fetch(
+            `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        router.back();
+
+    } catch (error) {
+        console.error(error);
+        Alert.alert('Error', 'Recipe could not be deleted');
+    }
+};
+
+const confirmDelete = () => {
+    if (Platform.OS === 'web') {
+        if (window.confirm('Permanently delete this recipe?')) {
+            deleteRecipe();
+        }
+    } else {
+        Alert.alert(
+            'Delete Recipe',
+            'Permanently delete this recipe?',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: deleteRecipe
+                }
+            ]
+        );
+    }
+};
 
     const recipeToPDF = async () => {
             const html = `
@@ -26,20 +121,103 @@ export default function ReadRecipeScreen() {
             await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
         }
 
-    return (
-        <View style={styles.container}>
-            <IngredientBox 
-                title="Ingredients" 
-                content={ingredients}
-                onChangeContent={setIngredients}
-            />
+return (
+    <ScrollView style={styles.container}>
 
-            {/* Save as PDF */}
-            <TouchableOpacity style={styles.toPDFButton} onPress={recipeToPDF}>
-                <Text style={styles.toPDFButtonText}>Save as PDF</Text>
-            </TouchableOpacity>
+        {/* Recipe title */}
+        <Text style={styles.title}>
+            {recipe.name}
+        </Text>
+
+        {/* Recipe image */}
+        {recipe.image ? (
+            <Image
+                source={{ uri: recipe.image }}
+                style={styles.image}
+                resizeMode="contain"
+            />
+        ) : null}
+
+        {/* Ingredients */}
+        <View style={styles.section}>
+            <Text style={styles.heading}>Ingredients</Text>
+
+            {ingredients.map((ingredient: string, index: number) => (
+                <Text key={index} style={styles.bodyText}>
+                    • {ingredient}
+                </Text>
+            ))}
         </View>
-    );
+
+
+        <View style={styles.section}>
+            <Text style={styles.heading}>Instructions</Text>
+
+            {steps.map((step, index) => (
+                <Text key={index} style={styles.bodyText}>
+                    {index + 1}. {step}
+                </Text>
+            ))}
+        </View>
+
+        {/* Source */}
+        {recipe.source ? (
+            <View style={styles.section}>
+                <Text style={styles.heading}>Source</Text>
+                <Text>{recipe.source}</Text>
+            </View>
+        ) : null}
+
+        {/* Video */}
+        {recipe.video && /^https?:\/\//i.test(recipe.video) ? (
+            <TouchableOpacity
+                onPress={() => Linking.openURL(recipe.video)}
+            >
+                <Text style={styles.link}>
+                    Watch Recipe Video
+                </Text>
+            </TouchableOpacity>
+        ) : null}
+
+        {recipe.canEdit && (
+            <TouchableOpacity
+                style={styles.toPDFButton}
+                onPress={() => router.push({
+                    pathname: '/goto_NewRecipeScreen',
+                    params: {
+                        recipeId: String(recipe.recipe_id)
+                    }
+                })}
+            >
+                <Text style={styles.toPDFButtonText}>
+                    Edit Recipe
+                </Text>
+            </TouchableOpacity>
+        )}
+
+        {recipe.canDelete && (
+            <TouchableOpacity
+                style={styles.deleteButton}
+                onPress={confirmDelete}
+            >
+                <Text style={styles.deleteButtonText}>
+                    Delete Recipe
+                </Text>
+            </TouchableOpacity>
+        )}
+
+        {/* Save as PDF */}
+        <TouchableOpacity
+            style={styles.toPDFButton}
+            onPress={recipeToPDF}
+        >
+            <Text style={styles.toPDFButtonText}>
+                Save as PDF
+            </Text>
+        </TouchableOpacity>
+
+    </ScrollView>
+);
 }
 
 const styles = StyleSheet.create({
@@ -47,8 +225,62 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#f2ebd0ff', // #f3f4f6ff light background to make the frosted glass pop
         padding: 20,
-        justifyContent: 'center',
     },
+
+    title: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+
+    image: {
+        width: '100%',
+        height: 250,
+        marginBottom: 20,
+    },
+
+    section: {
+        backgroundColor: '#fff',
+        borderRadius: 12,
+        padding: 16,
+        marginBottom: 16,
+    },
+
+    heading: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        marginBottom: 12,
+    },
+
+    bodyText: {
+        fontSize: 16,
+        marginBottom: 8,
+    },
+
+    link: {
+        color: '#007AFF',
+        textAlign: 'center',
+        marginBottom: 16,
+    },
+
+    deleteButton: {
+        backgroundColor: '#fff',
+        borderWidth: 2,
+        borderColor: '#b34545',
+        borderRadius: 8,
+        paddingVertical: 12,
+        alignItems: 'center',
+        alignSelf: 'center',
+        marginTop: 4,
+        width: '50%',
+    },
+
+    deleteButtonText: {
+        color: '#b34545',
+        fontWeight: 'bold',
+        fontSize: 15,
+    },    
 
     toPDFButton: {
         backgroundColor: '#fff',

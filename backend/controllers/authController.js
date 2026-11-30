@@ -21,10 +21,31 @@ export const authenticate = (req, res, next) => {
 	});
 }
 
+export const requireAdmin = (req, res, next) => {
+    if (req.user?.role !== 'admin') {
+        return res.sendStatus(403);
+    }
+
+    next();
+};
+
 export const signup = async (req, res) => {
     try {
         console.log(req.body);
-        const { username, password } = req.body;
+        const { username, password, adminCode } = req.body;
+
+        let role = 'member';
+
+        if (adminCode) {
+            if (!process.env.ADMIN_REGISTRATION_CODE ||
+                adminCode !== process.env.ADMIN_REGISTRATION_CODE) {
+                return res.status(403).json({
+                    error: 'Invalid administrator registration code'
+                });
+            }
+
+            role = 'admin';
+        }
 
         // 1. Check if user already exists
         const result = await findUser(username);
@@ -36,7 +57,7 @@ export const signup = async (req, res) => {
         const hash = await bcrypt.hash(password, 10);
 
         // 3. Save user to database
-        await addUser(username, hash);
+        await addUser(username, hash, role);
         console.log("User successfully registered!"); 
 
         return res.status(201).json({ message: "User registered successfully!" });    
@@ -64,7 +85,8 @@ export const login = async (req, res) => {
             
             const userPayload = {
                 id: result.user_id,
-                username: username
+                username: username,
+                role: result.role
             };
             
             const accessToken = jwt.sign(userPayload, JWT_SECRET, { expiresIn: '24h' });

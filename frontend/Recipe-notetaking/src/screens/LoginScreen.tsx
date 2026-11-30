@@ -8,6 +8,7 @@ import * as SecureStore from 'expo-secure-store';
 const LoginSreen = () => {
     const [username, onChangeUser] = useState('');
     const [password, onChangePassword] = useState('');
+    const [adminCode, setAdminCode] = useState('');
 
     const router = useRouter();
 
@@ -17,6 +18,7 @@ const LoginSreen = () => {
         {
             Alert.alert('Error', 'Provide both user and password')
             console.log('Error', 'Provide both user and password')
+            return;
         }
 
         const response = await fetch('http://localhost:3000/api/auth/signup', {
@@ -25,14 +27,31 @@ const LoginSreen = () => {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                username: username,
-                password: password,
-            }),
+        body: JSON.stringify({
+            username: username,
+            password: password,
+            adminCode: adminCode,
+        }),
         })
 
-        if(response.ok) {Alert.alert('Login now');}
-        else{Alert.alert('Register failed');}
+        if (response.ok) {
+            setAdminCode('');
+
+            if (Platform.OS === 'web') {
+                window.alert('Registration successful. Login now.');
+            } else {
+                Alert.alert('Success', 'Registration successful. Login now.');
+            }
+        } else {
+            const data = await response.json();
+            const message = data.error || 'Registration failed';
+
+            if (Platform.OS === 'web') {
+                window.alert(message);
+            } else {
+                Alert.alert('Error', message);
+            }
+        }
     }
 
     const handleLogin = async () => {
@@ -111,6 +130,15 @@ const LoginSreen = () => {
                     textContentType='password'
                     secureTextEntry={true}
                 />
+                <TextInput
+                    style={styles.input}
+                    onChangeText={setAdminCode}
+                    value={adminCode}
+                    placeholder="Administrator code (optional)"
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                    secureTextEntry={true}
+                />                
                 <View style={styles.container}>
                 <TouchableOpacity 
                     onPress={handleLogin} 
