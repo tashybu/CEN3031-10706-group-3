@@ -249,28 +249,6 @@ type FocusedInputState = {
             />
         </View>
 
-        {/* Source of recipe */}
-        <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Source</Text>
-            <TextInput
-            style={styles.recipeSourceInput}
-            placeholder="Author name"
-            value={recipeSource}
-            onChangeText={setRecipeSource}
-            />
-        </View>
-
-        {/* Video of recipe */}
-        <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Video</Text>
-            <TextInput
-            style={styles.recipeSourceInput}
-            placeholder="Video link"
-            value={recipeLink}
-            onChangeText={setRecipeLink}
-            />
-        </View>
-
         {/* Ingredients */}
         <View style={styles.section}>
             <Text style={styles.sectionTitle}>Ingredients</Text>
@@ -295,16 +273,6 @@ type FocusedInputState = {
                     value={ingredient}
                     onChangeText={(text) => handleIngredientChange(text, index)}
                 />
-
-                {/* Optional ingredient checkbox */}
-                <Text style={styles.addButtonText}>Optional</Text>
-                <Checkbox
-                    style={styles.checkbox}
-                    value={isOptional[index]}
-                    onValueChange={(val) => handleOptionalChange(val, index)}
-                    color={isOptional ? '#007AFF' : undefined}
-                />
-
 
                 {/* Optional ingredient checkbox */}
                 <Text style={styles.addButtonText}>Optional</Text>
