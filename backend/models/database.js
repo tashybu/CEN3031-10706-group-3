@@ -375,9 +375,6 @@ export function getFolderRecipes(folderId) {
     return getFolderRecipesquery.all(folderId);
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Shopping list
-
 const addToShoppingListQuery = db.prepare(`
     INSERT OR IGNORE INTO shopping_list (user_id, recipe_id)
     VALUES (?, ?)
@@ -414,8 +411,6 @@ export function clearShoppingList(userId) {
     return clearShoppingListQuery.run(userId).changes;
 }
 
-// Combines rows only when normalized name AND unit match.
-// Optional ingredients are grouped separately so they never add to required totals.
 const getShoppingListIngredientsQuery = db.prepare(`
     SELECT
         LOWER(TRIM(ri.ingredient_name)) AS ingredient_name,
