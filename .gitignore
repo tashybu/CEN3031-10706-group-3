@@ -6,4 +6,8 @@ database.db*
 database_backup.db
 *.db-wal
 *.db-shm
+<<<<<<< HEAD
 *.db-journal
+=======
+*.db-journal
+>>>>>>> d4df872 (Include recipe library with 100+ recipes)
