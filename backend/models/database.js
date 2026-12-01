@@ -125,21 +125,6 @@ export function getRecipe(recipeId, userId) {
     };
 }
 
-export const getRecipesSortedAscQuery = db.prepare(`
-    SELECT recipe_id, name, difficulty
-    FROM recipes
-    WHERE user_id = ?
-    ORDER BY difficulty ASC
-`);
-
-export const getRecipesSortedDescQuery = db.prepare(`
-    SELECT recipe_id, name, difficulty
-    FROM recipes
-    WHERE user_id = ?
-    ORDER BY difficulty DESC
-`);
-
-
 export async function search(searchParams) {
     /*
     // Placeholders for handling user input
