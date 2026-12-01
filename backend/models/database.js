@@ -60,6 +60,7 @@ db.exec(`
     );
 `);
 
+
 const findUserQuery = db.prepare(`
     SELECT *
     FROM users
@@ -78,11 +79,6 @@ export async function addUser(username, hashedPassword, role = 'member') {
     const info = addUserQuery.run(username, hashedPassword, role);
     return info.lastInsertRowid;
 }
-
-
-
-
-
 
 
 const addFolderQuery = db.prepare(`
@@ -128,6 +124,21 @@ export function getRecipe(recipeId, userId) {
         labels
     };
 }
+
+export const getRecipesSortedAscQuery = db.prepare(`
+    SELECT recipe_id, name, difficulty
+    FROM recipes
+    WHERE user_id = ?
+    ORDER BY difficulty ASC
+`);
+
+export const getRecipesSortedDescQuery = db.prepare(`
+    SELECT recipe_id, name, difficulty
+    FROM recipes
+    WHERE user_id = ?
+    ORDER BY difficulty DESC
+`);
+
 
 export async function search(searchParams) {
     /*

@@ -4,6 +4,9 @@ import { getRecipe } from '../models/database.js';
 import { getRecipesSortedDescQuery } from '../models/database.js';
 import { getRecipesSortedAscQuery } from '../models/database.js';
 import { updateRecipeDB, deleteRecipeDB } from '../models/database.js';
+import { getRecipesSortedDescQuery } from '../models/database.js';
+import { getRecipesSortedAscQuery } from '../models/database.js';
+
 
 export const searchRecipes = async (req, res) => {
     console.log("🚨 HIT THE SEARCH RECIPES CONTROLLER!");
@@ -163,7 +166,7 @@ export const getRecipeDetails = async (req, res) => {
             error: "Failed to retrieve recipe"
         });
     }
-}
+};
 
 export function sortUserRecipesByDifficulty(req, res) {
   try {
