@@ -11,7 +11,6 @@ import { domain } from '../globals';
 import * as SecureStore from 'expo-secure-store';
 //import { IngredientBox } from '../components/IngredientList/IngredientList';
 import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 
 export default function ReadRecipeScreen(
     { recipeId }: { recipeId?: string }
@@ -109,21 +108,41 @@ const confirmDelete = () => {
 };
 
     const recipeToPDF = async () => {
-            const html = `
-                <html>
-                    <head>
-                        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
-                    </head>
-                </html>
-            `;
-    
-            const { uri } = await Print.printToFileAsync({ html }) ?? {};
-            if(!uri){ return; }
-            await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
-        }
+        const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const html = `
+        <html>
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <style>
+                    body { font-family: Arial, sans-serif; margin:0; padding: 20px; }
+                    h1 { margin-bottom: 4px; }
+                    h2 { margin-bottom: 10px; padding-bottom: 4px; }
+                    img { position: absolute; top: 30px; right: 30px; width: 200px }
+                    li { margin-bottom: 4px; line-height: 1; }
+                </style>
+            </head>
+            <body>
+                ${recipe.image ? `<img src="${recipe.image}" />` : ''}
+                <h1>${esc(recipe.name)}</h1>
+                <h2> Source </h2>
+                ${recipe.source ? `<p>${esc(recipe.source)}</p>` : ''}
+                <h2> Link </h2>
+                ${recipe.link ? `<p>${esc(recipe.link)}</p>` : ''}
+
+                <h2>Ingredients</h2>
+                <ul>${ingredients.map((i: string) => `<li>${esc(i)}</li>`).join('')}</ul>
+                <h2>Steps</h2>
+                <ol>${steps.map((s: string) => `<li>${esc(s)}</li>`).join('')}</ol>
+            </body>
+        </html>
+        `;
+
+        await Print.printAsync({ html });
+    }
 
 return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
 
         {/* Recipe title */}
         <Text style={styles.title}>
@@ -225,7 +244,11 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#f2ebd0ff', // #f3f4f6ff light background to make the frosted glass pop
+    },
+
+    contentContainer: {
         padding: 20,
+        paddingBottom: 40,
     },
 
     title: {
