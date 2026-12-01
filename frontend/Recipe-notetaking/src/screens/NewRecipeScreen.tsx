@@ -14,6 +14,16 @@ type FocusedInputState = {
     index?: number;
 } | null;
 
+type Difficulty = 1 | 2 | 3 | 4 | 5;
+
+const DIFFICULTIES: { level: Difficulty; label: string }[] = [
+  { level: 1, label: 'Very Easy' },
+  { level: 2, label: 'Easy' },
+  { level: 3, label: 'Medium' },
+  { level: 4, label: 'Hard' },
+  { level: 5, label: 'Very Hard' },
+];
+
  export default function NewRecipeScreen(
      { recipeId }: { recipeId?: string }
 ) {
@@ -30,6 +40,8 @@ type FocusedInputState = {
 
     const [loading, setLoading] = useState(isEditing);
     const [error, setError] = useState('');
+
+    const [difficulty, setDifficulty] = useState<Difficulty>(3);
 
     useEffect(() => {
         if (!recipeId) return;
@@ -138,7 +150,8 @@ type FocusedInputState = {
             video: recipeLink,
             image: recipeImage,
             ingredients: ingredientPayload,
-            steps: steps
+            steps: steps,
+            difficulty: difficulty,
         }
 
         const url = isEditing
@@ -170,7 +183,7 @@ type FocusedInputState = {
             }
         } else {
             Alert.alert('Failed', 'Recipe could not be saved');
-}
+        }
     }
 
     const pickRecipeImage = async () => {
@@ -305,16 +318,6 @@ type FocusedInputState = {
                     color={isOptional ? '#007AFF' : undefined}
                 />
 
-
-                {/* Optional ingredient checkbox */}
-                <Text style={styles.addButtonText}>Optional</Text>
-                <Checkbox
-                    style={styles.checkbox}
-                    value={isOptional[index]}
-                    onValueChange={(val) => handleOptionalChange(val, index)}
-                    color={isOptional ? '#007AFF' : undefined}
-                />
-
                 <TouchableOpacity 
                     style={styles.deleteButton} 
                     onPress={() => removeIngredient(index)}
@@ -369,6 +372,51 @@ type FocusedInputState = {
                 <Text style={styles.addButtonText}> Add Step</Text>
             </TouchableOpacity>
         </View>
+
+        {/* Difficulty */}
+        <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Difficulty</Text>
+            <View style={styles.difficultyRow}>
+                {DIFFICULTIES.map((item) => {
+                    const isSelected = difficulty === item.level;
+                    return (
+                        <TouchableOpacity
+                        key={item.level}
+                        style={[
+                            styles.difficultyCard,
+                            isSelected && styles.activeCardBorder,
+                        ]}
+                        onPress={() => setDifficulty(item.level)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: isSelected }}
+                        >
+                        <Text
+                            style={[
+                            styles.difficultyNumber,
+                            isSelected && styles.activeDifficultyText,
+                            ]}
+                        >
+                            {item.level}
+                        </Text>
+                        <Text
+                            style={[
+                            styles.difficultyLabel,
+                            isSelected && styles.activeDifficultyText,
+                            ]}
+                            numberOfLines={1}
+                        >
+                            {item.label}
+                        </Text>
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
+        </View>
+
+
+
+
+
 
         {/* Recipe image picker */}
         <View style={styles.imageContainer}>
@@ -576,4 +624,38 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+
+    difficultyRow: {
+        flexDirection: 'row',
+        gap: 6,
+    },
+
+    difficultyCard: {
+        flex: 1,
+        paddingVertical: 10,
+        paddingHorizontal: 4,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    difficultyNumber: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: '#333',
+    },
+
+    difficultyLabel: {
+        fontSize: 10,
+        fontWeight: '500',
+        color: '#666',
+        marginTop: 2,
+    },
+
+    activeDifficultyText: {
+        color: '#000',
+    },
+
 } as const);

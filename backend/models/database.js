@@ -60,52 +60,6 @@ db.exec(`
     );
 `);
 
-/*
-// Object returned from user search
-const searchParams = {
-    IncludedIng = [],
-    ExcludedIng = [],
-    RecipeName = "",
-    Difficulty = [0, 5],
-    Labels = []
-}
-*/
-
-// const getIngredientsQuery = db.prepare(`
-//     SELECT ingredient_id, ingredient_amount, ingredient_unit
-//     FROM recipe_ingredients
-//     WHERE recipe_id = ?
-// `);
-// async function getRecipeIngredients(recipe_id) {
-//     const ingredients = getIngredientsQuery.all(recipe_id);
-//     return ingredients;
-// }
-
-// const getLabelsQuery = db.prepare(`
-//     SELECT label_id, label_content
-//     FROM recipe_labels
-//     WHERE recipe_id = ?
-// `);
-// async function getRecipeLabels(recipe_id) {
-//     const labels = getLabelsQuery.all(recipe_id);
-//     return labels;
-// }
-
-
-// const getRecipeQuery = db.prepare(`
-//     SELECT *
-//     FROM recipes
-//     WHERE recipe_id = ?
-// `);
-// async function getRecipe(recipe_id) {
-//     const ingredients = getRecipeIngredients(recipe_id);
-//     const labels = getRecipeLabels(recipe_id);
-//     const recipe = getRecipeQuery.all(recipe_id);
-
-//     return { ingredients, labels, recipe };
-// }
-
-
 const findUserQuery = db.prepare(`
     SELECT *
     FROM users
@@ -259,6 +213,20 @@ const addLabelsQuery = db.prepare(`
     VALUES (?, ?)
 `);
 
+export const getRecipesSortedAscQuery = db.prepare(`
+    SELECT recipe_id, name, difficulty
+    FROM recipes
+    WHERE user_id = ?
+    ORDER BY difficulty ASC
+`);
+
+export const getRecipesSortedDescQuery = db.prepare(`
+    SELECT recipe_id, name, difficulty
+    FROM recipes
+    WHERE user_id = ?
+    ORDER BY difficulty DESC
+`);
+
 export async function addRecipeDB(recipeParams)
 {
     const info = await addRecipeQuery.run(recipeParams.folderId, recipeParams.userId, recipeParams.name, recipeParams.difficulty, recipeParams.steps, recipeParams.source, recipeParams.video, recipeParams.image, recipeParams.isPrivate)
@@ -368,6 +336,10 @@ export function getFolderRecipes(folderId) {
 
 
 export async function init() {
+    if (process.env.SEED_DB !== 'true') {
+        return;
+    }
+
     const count = db.prepare('SELECT COUNT(*) AS total FROM recipes').get();
 
     if (count.total === 0) {

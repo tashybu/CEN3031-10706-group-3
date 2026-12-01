@@ -1,6 +1,8 @@
 import { search, getUserAllRecipes } from '../models/database.js';
 import { addRecipeDB } from '../models/database.js';
 import { getRecipe } from '../models/database.js';
+import { getRecipesSortedDescQuery } from '../models/database.js';
+import { getRecipesSortedAscQuery } from '../models/database.js';
 import { updateRecipeDB, deleteRecipeDB } from '../models/database.js';
 
 export const searchRecipes = async (req, res) => {
@@ -162,3 +164,28 @@ export const getRecipeDetails = async (req, res) => {
         });
     }
 };
+
+
+export function sortUserRecipesByDifficulty(req, res) {
+  try {
+    console.log('sort req.user:', req.user);
+    const userId = req.user?.user_id ?? req.user?.id;
+    console.log('sort userId:', userId, 'order:', req.query.order);
+
+    if (userId == null) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const order = req.query.order === 'desc' ? 'desc' : 'asc';
+    const query =
+      order === 'desc' ? getRecipesSortedDescQuery : getRecipesSortedAscQuery;
+
+    const recipes = query.all(userId);
+    console.log('sorted recipes count:', recipes.length);
+    return res.json(recipes);
+    
+  } catch (err) {
+    console.error('Error sorting recipes by difficulty:', err);
+    return res.status(500).json({ error: 'Failed to sort recipes' });
+  }
+}
