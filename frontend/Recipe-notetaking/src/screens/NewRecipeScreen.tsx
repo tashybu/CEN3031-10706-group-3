@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'expo-router';
 import { View, Text, TextInput, ScrollView, StyleSheet, TouchableOpacity, Alert, Image, Button } from 'react-native';
 import { Checkbox } from 'expo-checkbox';
 import { Platform } from 'react-native';
@@ -97,7 +95,6 @@ type FocusedInputState = {
     const addIngredient = () => {
         setIngredients([...ingredients, '']);
         setOptional([...isOptional, false]);
-        setOptional([...isOptional, false]);
     };
 
     const handleStepChange = (text: string, index: number) => {
@@ -117,7 +114,6 @@ type FocusedInputState = {
     const removeIngredient = (indexToRemove: number) => {
         setIngredients(ingredients.filter((_, index) => index !== indexToRemove));
         setOptional(isOptional.filter((_, index) => index !== indexToRemove));
-        setOptional(isOptional.filter((_, index) => index !== indexToRemove));
     };
 
     const finalizeRecipe = async () => {
@@ -132,8 +128,6 @@ type FocusedInputState = {
                 name: ingredients[i],
                 amount: null,
                 unit: null,
-                amount: null,
-                unit: null,
                 optional: isOptional[i] ? 1 : 0,
             })
         }
@@ -144,13 +138,9 @@ type FocusedInputState = {
             video: recipeLink,
             image: recipeImage,
             ingredients: ingredientPayload,
-            steps: steps,
-            difficulty: difficulty,
+            steps: steps
         }
 
-        const url = isEditing
-            ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
-            : `http://localhost:3000/api/recipes/addRecipe`;
         const url = isEditing
             ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
             : `http://localhost:3000/api/recipes/addRecipe`;
@@ -164,7 +154,6 @@ type FocusedInputState = {
         }
         
         const response = await fetch(url, {
-           method: isEditing ? 'PUT' : 'POST',
            method: isEditing ? 'PUT' : 'POST',
            headers: { 'Accept': 'application/json', 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
            body: JSON.stringify(payload),
@@ -196,14 +185,8 @@ type FocusedInputState = {
             aspect: [4, 3],
             quality: 0.5,
             base64: true,
-            quality: 0.5,
-            base64: true,
         })
 
-        if (!result.canceled && result.assets[0].base64) {
-            setRecipeImage(
-                `data:image/jpeg;base64,${result.assets[0].base64}`
-            );
         if (!result.canceled && result.assets[0].base64) {
             setRecipeImage(
                 `data:image/jpeg;base64,${result.assets[0].base64}`
@@ -228,9 +211,6 @@ type FocusedInputState = {
         if(!uri){ return; }
         await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
     }
-
-    if (loading) return <Text>Loading recipe...</Text>;
-    if (error) return <Text>{error}</Text>;
 
     if (loading) return <Text>Loading recipe...</Text>;
     if (error) return <Text>{error}</Text>;
@@ -358,51 +338,6 @@ type FocusedInputState = {
             </TouchableOpacity>
         </View>
 
-        {/* Difficulty */}
-        <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Difficulty</Text>
-            <View style={styles.difficultyRow}>
-                {DIFFICULTIES.map((item) => {
-                    const isSelected = difficulty === item.level;
-                    return (
-                        <TouchableOpacity
-                        key={item.level}
-                        style={[
-                            styles.difficultyCard,
-                            isSelected && styles.activeCardBorder,
-                        ]}
-                        onPress={() => setDifficulty(item.level)}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: isSelected }}
-                        >
-                        <Text
-                            style={[
-                            styles.difficultyNumber,
-                            isSelected && styles.activeDifficultyText,
-                            ]}
-                        >
-                            {item.level}
-                        </Text>
-                        <Text
-                            style={[
-                            styles.difficultyLabel,
-                            isSelected && styles.activeDifficultyText,
-                            ]}
-                            numberOfLines={1}
-                        >
-                            {item.label}
-                        </Text>
-                        </TouchableOpacity>
-                    );
-                })}
-            </View>
-        </View>
-
-
-
-
-
-
         {/* Recipe image picker */}
         <View style={styles.imageContainer}>
             <Button title="Select Recipe Image" onPress={pickRecipeImage} />
@@ -418,9 +353,6 @@ type FocusedInputState = {
 
         {/* Finalize recipe */}
         <TouchableOpacity style={styles.finalizeRecipeButton} onPress={finalizeRecipe}>
-            <Text style={styles.finalizeRecipeButtonText}>
-                {isEditing ? 'Save Changes' : 'Finalize Recipe'}
-            </Text>
             <Text style={styles.finalizeRecipeButtonText}>
                 {isEditing ? 'Save Changes' : 'Finalize Recipe'}
             </Text>
@@ -612,38 +544,4 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-
-    difficultyRow: {
-        flexDirection: 'row',
-        gap: 6,
-    },
-
-    difficultyCard: {
-        flex: 1,
-        paddingVertical: 10,
-        paddingHorizontal: 4,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#ccc',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    difficultyNumber: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: '#333',
-    },
-
-    difficultyLabel: {
-        fontSize: 10,
-        fontWeight: '500',
-        color: '#666',
-        marginTop: 2,
-    },
-
-    activeDifficultyText: {
-        color: '#000',
-    },
-
 } as const);
