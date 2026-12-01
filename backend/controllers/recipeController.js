@@ -4,7 +4,6 @@ import { getRecipe } from '../models/database.js';
 import { getRecipesSortedDescQuery } from '../models/database.js';
 import { getRecipesSortedAscQuery } from '../models/database.js';
 import { updateRecipeDB, deleteRecipeDB } from '../models/database.js';
-import { getRecipesSortedAscQuery } from '../models/database.js';
 
 
 export const searchRecipes = async (req, res) => {
