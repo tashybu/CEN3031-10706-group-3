@@ -124,7 +124,7 @@ export default function AllRecipeListScreen() {
                     />
                 </View>
                 ))}
-            </View> */}
+            </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 10 }}>
                 <TouchableOpacity
                     onPress={handleSortByDifficulty}
