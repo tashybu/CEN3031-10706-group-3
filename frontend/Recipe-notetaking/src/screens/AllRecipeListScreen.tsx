@@ -1,5 +1,5 @@
 
-import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams} from 'expo-router';
 import SearchBar from '../components/SearchBar/searchbar';
