@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text, Platform } from 'react-native';
+import { StyleSheet, TextInput, View, Button, Alert, TouchableOpacity, Text, Platform, ScrollView } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
-import ClearDataBaseButton from '../components/ClearDataBaseButton/ClearDataBaseButton';
 import { useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
+import { domain } from '../globals';
 
 const LoginSreen = () => {
     const [username, onChangeUser] = useState('');
@@ -21,7 +21,7 @@ const LoginSreen = () => {
             return;
         }
 
-        const response = await fetch('http://localhost:3000/api/auth/signup', {
+        const response = await fetch(`http://${domain}:3000/api/auth/signup`, {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
@@ -62,7 +62,7 @@ const LoginSreen = () => {
             return;
         }
         try {
-            const response = await fetch('http://localhost:3000/api/auth/login', {
+            const response = await fetch(`http://${domain}:3000/api/auth/login`, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -110,52 +110,49 @@ const LoginSreen = () => {
     }
 
     return (
-        <SafeAreaProvider>
-            <SafeAreaView style={styles.background}>
-                <TextInput
-                    style={styles.input}
-                    onChangeText={onChangeUser}
-                    value={username}
-                    placeholder="username"
-                    autoCorrect={false}
-                    enterKeyHint="next"
-                    textContentType='username'
-                />
-                <TextInput
-                    style={styles.input}
-                    onChangeText={onChangePassword}
-                    value={password}
-                    placeholder="password"
-                    autoCorrect={false}
-                    textContentType='password'
-                    secureTextEntry={true}
-                />
-                <TextInput
-                    style={styles.input}
-                    onChangeText={setAdminCode}
-                    value={adminCode}
-                    placeholder="Administrator code (optional)"
-                    autoCorrect={false}
-                    autoCapitalize="none"
-                    secureTextEntry={true}
-                />                
-                <View style={styles.container}>
-                <TouchableOpacity 
-                    onPress={handleLogin} 
-                    style={styles.loginButton}
-                >
-                    <Text style={styles.buttonText}>Login</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                    onPress={handleRegister} 
-                    style={styles.registerButton}
-                >
-                    <Text style={styles.buttonText}>Register</Text>
-                </TouchableOpacity>
-                    <ClearDataBaseButton />
-                </View>
-            </SafeAreaView>
-        </SafeAreaProvider>
+        <ScrollView contentContainerStyle={styles.container}>
+            <TextInput
+                style={styles.input}
+                onChangeText={onChangeUser}
+                value={username}
+                placeholder="username"
+                autoCorrect={false}
+                enterKeyHint="next"
+                textContentType='username'
+            />
+            <TextInput
+                style={styles.input}
+                onChangeText={onChangePassword}
+                value={password}
+                placeholder="password"
+                autoCorrect={false}
+                textContentType='password'
+                secureTextEntry={true}
+            />
+            <TextInput
+                style={styles.input}
+                onChangeText={setAdminCode}
+                value={adminCode}
+                placeholder="Administrator code (optional)"
+                autoCorrect={false}
+                autoCapitalize="none"
+                secureTextEntry={true}
+            />                
+            <View style={styles.container}>
+            <TouchableOpacity 
+                onPress={handleLogin} 
+                style={styles.loginButton}
+            >
+                <Text style={styles.buttonText}>Login</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+                onPress={handleRegister} 
+                style={styles.registerButton}
+            >
+                <Text style={styles.buttonText}>Register</Text>
+            </TouchableOpacity>
+            </View>
+        </ScrollView>
     );
 };
 
@@ -164,20 +161,18 @@ const styles = StyleSheet.create({
         backgroundColor: '#f2ebd0ff',
     },
     input: {
-        height: 60,
-        width: 600,
-        margin: 12,
         borderWidth: 1,
-        padding: 10,
-        fontSize: 18,
-        borderRadius: 8, 
-        alignSelf: 'center',
-        backgroundColor: '#ffffffff'
+        borderColor: '#ccc',
+        borderRadius: 8,
+        padding: 12,
+        backgroundColor: '#fff',
+        fontSize: 16, color: '#000',
+        height: 60,
     },
     container: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
+        padding: 16,
+        backgroundColor: '#f5f5f5',
+        flexGrow: 1,
     },
     loginButton: {
         backgroundColor: '#2196F3',

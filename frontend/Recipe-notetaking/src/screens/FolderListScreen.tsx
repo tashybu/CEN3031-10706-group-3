@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity, Platf
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
 import * as SecureStore from 'expo-secure-store';
+import { domain } from '../globals';
 
 import FolderObject from '../components/Folder/Folder';
 import LogoutButton from '@/components/LogoutButton/LogoutButton';
@@ -33,7 +34,7 @@ export default function FolderListScreen() {
 
                 console.log('Token read on FolderListScreen:', token ? 'present' : 'missing');
 
-                const response = await fetch(`http://localhost:3000/api/folder/getUserFolders`, {
+                const response = await fetch(`http://${domain}:3000/api/folder/getUserFolders`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json',

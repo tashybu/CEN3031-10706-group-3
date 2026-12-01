@@ -6,6 +6,7 @@ import SearchBar from '../components/SearchBar/searchbar';
 import RecipeObject from '../components/RecipeObject/RecipeObject';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { domain } from '../globals';
 
 export default function AllRecipeListScreen() {
 
@@ -34,7 +35,7 @@ export default function AllRecipeListScreen() {
                     token = await SecureStore.getItemAsync('token');
                 }
 
-                const response = await fetch(`http://localhost:3000/api/recipes/allUserRecipes?user_id=${parsedUserId}`, {
+                const response = await fetch(`http://${domain}:3000/api/recipes/allUserRecipes?user_id=${parsedUserId}`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json', 'Authorization': `Bearer ${token}`

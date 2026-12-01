@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import { Alert } from 'react-native';
 import { useRouter, useFocusEffect  } from 'expo-router';
+import { domain } from '../globals';
 
 import * as SecureStore from 'expo-secure-store';
 //import { IngredientBox } from '../components/IngredientList/IngredientList';
@@ -26,7 +27,7 @@ export default function ReadRecipeScreen(
                 : await SecureStore.getItemAsync('token');
 
             const res = await fetch(
-                `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+                `http://${domain}:3000/api/recipes/recipe/${recipeId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -65,7 +66,7 @@ const deleteRecipe = async () => {
             : await SecureStore.getItemAsync('token');
 
         const response = await fetch(
-            `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+            `http://${domain}:3000/api/recipes/recipe/${recipeId}`,
             {
                 method: 'DELETE',
                 headers: {

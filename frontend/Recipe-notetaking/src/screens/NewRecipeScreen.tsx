@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { domain } from '../globals';
 
 
 type FocusedInputState = {
@@ -40,7 +41,7 @@ type FocusedInputState = {
                 : await SecureStore.getItemAsync('token');
 
             const response = await fetch(
-                `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+                `http://${domain}:3000/api/recipes/recipe/${recipeId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -142,8 +143,8 @@ type FocusedInputState = {
         }
 
         const url = isEditing
-            ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
-            : `http://localhost:3000/api/recipes/addRecipe`;
+            ? `http://${domain}:3000/api/recipes/recipe/${recipeId}`
+            : `http://${domain}:3000/api/recipes/addRecipe`;
         
         let token;
         if(Platform.OS === 'web'){
@@ -249,28 +250,6 @@ type FocusedInputState = {
             />
         </View>
 
-        {/* Source of recipe */}
-        <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Source</Text>
-            <TextInput
-            style={styles.recipeSourceInput}
-            placeholder="Author name"
-            value={recipeSource}
-            onChangeText={setRecipeSource}
-            />
-        </View>
-
-        {/* Video of recipe */}
-        <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Video</Text>
-            <TextInput
-            style={styles.recipeSourceInput}
-            placeholder="Video link"
-            value={recipeLink}
-            onChangeText={setRecipeLink}
-            />
-        </View>
-
         {/* Ingredients */}
         <View style={styles.section}>
             <Text style={styles.sectionTitle}>Ingredients</Text>
@@ -295,16 +274,6 @@ type FocusedInputState = {
                     value={ingredient}
                     onChangeText={(text) => handleIngredientChange(text, index)}
                 />
-
-                {/* Optional ingredient checkbox */}
-                <Text style={styles.addButtonText}>Optional</Text>
-                <Checkbox
-                    style={styles.checkbox}
-                    value={isOptional[index]}
-                    onValueChange={(val) => handleOptionalChange(val, index)}
-                    color={isOptional ? '#007AFF' : undefined}
-                />
-
 
                 {/* Optional ingredient checkbox */}
                 <Text style={styles.addButtonText}>Optional</Text>
