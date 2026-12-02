@@ -77,8 +77,8 @@ const LoginSreen = () => {
             const data = await response.json();
 
             if (!response.ok) {
-                //Alert.alert('failed login maybe due to Invalid credentials');
-                console.log('failed login maybe due to Invalid credentials');
+                Alert.alert('Invalid credentials');
+                console.log('Invalid credentials');
                 return;
             }
 
