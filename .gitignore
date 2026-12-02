@@ -1,8 +1,7 @@
 node_modules/
 .env*
 !.env.example
-database.db*
-!backend/database.db
+
 database_backup.db
 *.db-wal
 *.db-shm
