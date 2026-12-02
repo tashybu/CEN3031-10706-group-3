@@ -1,3 +1,4 @@
+/*
 import { useState } from 'react';
 
 export default function AdminClearButton() {
@@ -44,3 +45,4 @@ export default function AdminClearButton() {
         </button>
     );
 }
+*/

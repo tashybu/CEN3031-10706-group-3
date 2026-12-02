@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, TextInput, Text, Button } from 'react-native';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { domain } from '../../globals';
 
 type Recipe = {
     recipe_id: number;
@@ -24,7 +25,7 @@ export default function SearchBar({ onSearchComplete }: { onSearchComplete?: (re
         include.split(",").map(v => v.trim()).filter(Boolean).forEach(ing => params.append("IncludedIng", ing));
         exclude.split(",").map(v => v.trim()).filter(Boolean).forEach(ing => params.append("ExcludedIng", ing));
 
-        const url = `http://localhost:3000/api/recipes/search?${params.toString()}`;
+        const url = `http://${domain}:3000/api/recipes/search?${params.toString()}`;
                 
         let token;
         if(Platform.OS === 'web'){

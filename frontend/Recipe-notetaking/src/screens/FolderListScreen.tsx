@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity, Platf
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
 import * as SecureStore from 'expo-secure-store';
+import { domain } from '../globals';
 
 import FolderObject from '../components/Folder/Folder';
 import LogoutButton from '@/components/LogoutButton/LogoutButton';
@@ -33,7 +34,7 @@ export default function FolderListScreen() {
 
                 console.log('Token read on FolderListScreen:', token ? 'present' : 'missing');
 
-                const response = await fetch(`http://localhost:3000/api/folder/getUserFolders`, {
+                const response = await fetch(`http://${domain}:3000/api/folder/getUserFolders`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json',
@@ -118,7 +119,7 @@ export const styles = StyleSheet.create({
     gridItem: {
         //width: (screenWidth - 240) / 3,
         width: '30%',
-        //margin: '1.5%', 
+        margin: '1.5%', 
         alignItems: 'center',
         marginBottom: 16,
         //backgroundColor: '#57a0dfff',
@@ -129,7 +130,7 @@ export const styles = StyleSheet.create({
         backgroundColor: '#2a2a2aff', 
         borderRadius: 8,  
         position: 'absolute',
-        bottom: 0,
+        bottom: -30,
         left: '50%',
         marginLeft: -120,
         padding: 6,

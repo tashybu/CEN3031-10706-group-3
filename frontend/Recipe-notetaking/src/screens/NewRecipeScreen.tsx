@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
+import { domain } from '../globals';
 
 
 type FocusedInputState = {
@@ -40,7 +40,7 @@ type FocusedInputState = {
                 : await SecureStore.getItemAsync('token');
 
             const response = await fetch(
-                `http://localhost:3000/api/recipes/recipe/${recipeId}`,
+                `http://${domain}:3000/api/recipes/recipe/${recipeId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -142,8 +142,8 @@ type FocusedInputState = {
         }
 
         const url = isEditing
-            ? `http://localhost:3000/api/recipes/recipe/${recipeId}`
-            : `http://localhost:3000/api/recipes/addRecipe`;
+            ? `http://${domain}:3000/api/recipes/recipe/${recipeId}`
+            : `http://${domain}:3000/api/recipes/addRecipe`;
         
         let token;
         if(Platform.OS === 'web'){
@@ -199,17 +199,37 @@ type FocusedInputState = {
     }
 
     const recipeToPDF = async () => {
+        const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const html = `
-            <html>
-                <head>
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
-                </head>
-            </html>
+        <html>
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <style>
+                    body { font-family: Arial, sans-serif; margin:0; padding: 20px; }
+                    h1 { margin-bottom: 4px; }
+                    h2 { margin-bottom: 10px; padding-bottom: 4px; }
+                    img { position: absolute; top: 30px; right: 30px; width: 200px }
+                    li { margin-bottom: 4px; line-height: 1; }
+                </style>
+            </head>
+            <body>
+                ${recipeImage ? `<img src="${recipeImage}" />` : ''}
+                <h1>${esc(recipeName)}</h1>
+                <h2> Source </h2>
+                ${recipeSource ? `<p>${esc(recipeSource)}</p>` : ''}
+                <h2> Link </h2>
+                ${recipeLink ? `<p>${esc(recipeLink)}</p>` : ''}
+
+                <h2>Ingredients</h2>
+                <ul>${ingredients.map((i: string) => `<li>${esc(i)}</li>`).join('')}</ul>
+                <h2>Steps</h2>
+                <ol>${steps.map((s: string) => `<li>${esc(s)}</li>`).join('')}</ol>
+            </body>
+        </html>
         `;
 
-        const { uri } = await Print.printToFileAsync({ html }) ?? {};
-        if(!uri){ return; }
-        await Sharing.shareAsync(uri, { UTI: '.pdf.', mimeType: "application/pdf" });
+        await Print.printAsync({ html });
     }
 
     if (loading) return <Text>Loading recipe...</Text>;

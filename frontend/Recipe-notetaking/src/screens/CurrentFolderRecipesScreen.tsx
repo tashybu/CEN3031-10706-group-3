@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import RecipeObject from '../components/RecipeObject/RecipeObject';
+import { domain } from '../globals';
 
 export default function CurrentFolderRecipeListScreen() {
 
@@ -22,7 +23,7 @@ export default function CurrentFolderRecipeListScreen() {
     useEffect(() => {
         async function loadFolderRecipes() {
             try {
-                const response = await fetch(`http://localhost:3000/api/folder/getUserFolderRecipes?folder_id=${parsedfolderId}`, { // LATER IT CAN BE userFolderRecipesAndSubfolders?
+                const response = await fetch(`http://${domain}:3000/api/folder/getUserFolderRecipes?folder_id=${parsedfolderId}`, { // LATER IT CAN BE userFolderRecipesAndSubfolders?
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json',
@@ -43,7 +44,7 @@ export default function CurrentFolderRecipeListScreen() {
     }, [parsedfolderId]);
 
     return  (
-        <ScrollView style={styles.container}> 
+        <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}> 
             <View style={styles.listContainer}>
                 {folderRecipes.map((folder: any, index) => (
                 <View key={index} style={styles.listItem}>
@@ -64,8 +65,11 @@ const screenWidth = Dimensions.get('window').width;
 export const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 16,
         backgroundColor: '#f2ebd0ff', //#ed6b6bff  #f3f4f6ff
+    },
+    contentContainer: {
+        padding: 16,
+        paddingBottom: 40,
     },
     headerTitle: {
         fontSize: 36,
