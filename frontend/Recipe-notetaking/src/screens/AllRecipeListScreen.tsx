@@ -24,7 +24,7 @@ export default function AllRecipeListScreen() {
 
     const handleSortByDifficulty = async () => {
         const nextOrder = sortOrder === 'asc' ? 'desc' : 'asc';
-        const url = `http://localhost:3000/api/recipes/sorted?order=${nextOrder}`;
+        const url = `http://${domain}:3000/api/recipes/sorted?order=${nextOrder}`;
 
         try {
             const token = Platform.OS === 'web'
