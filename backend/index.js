@@ -4,6 +4,7 @@ import cors from 'cors';
 import authRouter from './routes/authRoutes.js';
 import folderRouter from './routes/folderRoutes.js';
 import recipeRouter from './routes/recipeRoutes.js';
+import shoppingListRouter from './routes/shoppingListRoutes.js';
 
 const app = express();
 const PORT = 3000;                                                                                                                             
@@ -21,6 +22,7 @@ try {
 app.use('/api/auth', authRouter);
 app.use('/api/folder', folderRouter);
 app.use('/api/recipes', recipeRouter);
+app.use('/api/shoppingList', shoppingListRouter);
 
 app.listen(PORT, () => {
 	console.log(`Server running at http://localhost:${PORT}`); //

@@ -55,7 +55,16 @@ db.exec(`
         recipe_id INTEGER,
         label_id INTEGER PRIMARY KEY,
         label_content TEXT,
-        
+
+        FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS shopping_list (
+        user_id INTEGER NOT NULL,
+        recipe_id INTEGER NOT NULL,
+
+        PRIMARY KEY (user_id, recipe_id),
+        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
         FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id) ON DELETE CASCADE
     );
 `);
@@ -331,6 +340,62 @@ export function getFolderRecipes(folderId) {
     return getFolderRecipesquery.all(folderId);
 }
 
+const addToShoppingListQuery = db.prepare(`
+    INSERT OR IGNORE INTO shopping_list (user_id, recipe_id)
+    VALUES (?, ?)
+`);
+export function addToShoppingList(userId, recipeId) {
+    // 1 = added, 0 = already on the list
+    return addToShoppingListQuery.run(userId, recipeId).changes;
+}
+
+const removeFromShoppingListQuery = db.prepare(`
+    DELETE FROM shopping_list
+    WHERE user_id = ? AND recipe_id = ?
+`);
+export function removeFromShoppingList(userId, recipeId) {
+    return removeFromShoppingListQuery.run(userId, recipeId).changes;
+}
+
+const getShoppingListRecipesQuery = db.prepare(`
+    SELECT r.recipe_id, r.name
+    FROM shopping_list sl
+    JOIN recipes r ON r.recipe_id = sl.recipe_id
+    WHERE sl.user_id = ?
+    ORDER BY r.name
+`);
+export function getShoppingListRecipes(userId) {
+    return getShoppingListRecipesQuery.all(userId);
+}
+
+const clearShoppingListQuery = db.prepare(`
+    DELETE FROM shopping_list
+    WHERE user_id = ?
+`);
+export function clearShoppingList(userId) {
+    return clearShoppingListQuery.run(userId).changes;
+}
+
+const getShoppingListIngredientsQuery = db.prepare(`
+    SELECT
+        LOWER(TRIM(ri.ingredient_name)) AS ingredient_name,
+        ri.ingredient_unit AS unit,
+        SUM(ri.ingredient_amount) AS total_amount,
+        CASE WHEN COALESCE(ri.optional, 0) != 0 THEN 1 ELSE 0 END AS optional,
+        COUNT(DISTINCT ri.recipe_id) AS recipe_count
+    FROM shopping_list sl
+    JOIN recipe_ingredients ri ON ri.recipe_id = sl.recipe_id
+    WHERE sl.user_id = ?
+    GROUP BY
+        LOWER(TRIM(ri.ingredient_name)),
+        ri.ingredient_unit,
+        CASE WHEN COALESCE(ri.optional, 0) != 0 THEN 1 ELSE 0 END
+    ORDER BY optional, ingredient_name, unit
+`);
+export function getShoppingListIngredients(userId) {
+    return getShoppingListIngredientsQuery.all(userId);
+}
+
 
 export async function init() {
     const count = db.prepare('SELECT COUNT(*) AS total FROM recipes').get();
@@ -372,6 +437,7 @@ export function clearDatabase() {
     try {
         // 2. Run deletions inside a transaction for atomicity and performance
         const clearTransaction = db.transaction(() => {
+            db.exec('DELETE FROM shopping_list;');
             db.exec('DELETE FROM recipe_ingredients;');
             db.exec('DELETE FROM recipe_labels;');
             db.exec('DELETE FROM recipes;');
