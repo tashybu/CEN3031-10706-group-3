@@ -119,7 +119,7 @@ export const styles = StyleSheet.create({
     gridItem: {
         //width: (screenWidth - 240) / 3,
         width: '30%',
-        //margin: '1.5%', 
+        margin: '1.5%', 
         alignItems: 'center',
         marginBottom: 16,
         //backgroundColor: '#57a0dfff',
@@ -130,7 +130,7 @@ export const styles = StyleSheet.create({
         backgroundColor: '#2a2a2aff', 
         borderRadius: 8,  
         position: 'absolute',
-        bottom: 0,
+        bottom: -30,
         left: '50%',
         marginLeft: -120,
         padding: 6,

@@ -5,7 +5,7 @@ export const useButton = () => {
     const router = useRouter();
     const handleButtonPress = () => {
         //setIsOpen((prev) => !prev);
-        console.log(`Loggin out`);
+        console.log(`Logging out`);
         router.push({
             pathname: './goto_NewRecipeScreen', 
             //params: { folderId, folderName }, 
@@ -32,17 +32,17 @@ export default function NewRecipeButton() {
 
 const styles = StyleSheet.create({
     buttonContainer: {
-        width: 120,
+        width: 240,
         height: 90,
         position: 'relative',
     },
     buttonBody: {
-        width: 120,
+        width: 240,
         height: 40,
         backgroundColor: '#5c4484ff', 
         borderRadius: 8,  
-        position: 'absolute',
-        bottom: 0,
+        //position: 'absolute',
+        bottom: -10,
         left: 0,
         padding: 6,
         justifyContent: 'center',
