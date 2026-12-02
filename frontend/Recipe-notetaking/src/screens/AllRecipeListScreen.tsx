@@ -99,13 +99,6 @@ export default function AllRecipeListScreen() {
             <SearchBar onSearchComplete={handleSearchResults}/>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 10 }}>
-                <TouchableOpacity
-                    onPress={handleSortByDifficulty}
-                    style={{ backgroundColor: '#007AFF', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 6 }}
-                >
-                    <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>Sort by Difficulty</Text>
-                </TouchableOpacity>
-
                 {sortOrder !== 'none' && (
                     <Text style={{ flex: 1, textAlign: 'right', fontSize: 12, color: '#555555', marginLeft: 8 }}>
                         {sortOrder === 'asc'
