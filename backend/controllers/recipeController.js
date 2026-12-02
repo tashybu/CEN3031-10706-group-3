@@ -22,8 +22,13 @@ export const searchRecipes = async (req, res) => {
         return res.status(200).json(recipes);
 
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ error: "Failed to search recipes" });
+        // console.error(error);
+        // return res.status(500).json({ error: "Failed to search recipes" });
+        console.error("Search error:", error);
+        return res.status(500).json({
+            error: "Failed to search recipes",
+            message: error instanceof Error ? error.message : String(error),
+        });
     }
 };
 
