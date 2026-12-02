@@ -44,7 +44,7 @@ export default function CurrentFolderRecipeListScreen() {
     }, [parsedfolderId]);
 
     return  (
-        <ScrollView style={styles.container}> 
+        <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}> 
             <View style={styles.listContainer}>
                 {folderRecipes.map((folder: any, index) => (
                 <View key={index} style={styles.listItem}>
@@ -65,8 +65,11 @@ const screenWidth = Dimensions.get('window').width;
 export const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 16,
         backgroundColor: '#f2ebd0ff', //#ed6b6bff  #f3f4f6ff
+    },
+    contentContainer: {
+        padding: 16,
+        paddingBottom: 40,
     },
     headerTitle: {
         fontSize: 36,
