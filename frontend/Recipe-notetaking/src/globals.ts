@@ -1,5 +1,2 @@
-// to test on mobile platform
-//export const domain = "192.168.0.38";
-
-// to test on desktop platform
+// Change localhost to your computer's IP (run ipconfig in cmd)
 export const domain = "localhost";
